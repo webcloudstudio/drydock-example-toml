@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/toml/evidence/block-5.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/toml/evidence/block-5.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/toml/evidence/block-5.md">Raw file</a></div></header>
+<article class="doc"><h1>Evidence: Block 5 · Service (block-5)</h1>
+<ul><li>block type: block</li><li>date: 2026-11-21</li><li>resulting state: closed/verified</li><li>story points (combined assembled cost): 6105</li><li>execution id: 20261121.075941.149Z-92f015e1</li></ul>
+<h2>Stories built</h2>
+<ul><li>Arrays, inline tables, and inline-table closure. (parser-arrays-inline) [story]</li></ul>
+<h2>Stacked context</h2>
+<ul><li>stack: go_compact.md (SP 3479)</li><li>compass: COMPASS.md (SP 970)</li><li>implements: FEATURE-Containers.md (SP 1138)</li><li>context: ARCHITECTURE_compact.md (SP 245)</li></ul>
+<h2>Build directory changes</h2>
+<ul><li>internal/toml/containers.go</li><li>internal/toml/containers_test.go</li><li>internal/toml/scalars.go</li><li>internal/toml/toml.go</li><li>toml-decoder</li></ul>
+<h2>Pre-build acceptance observation</h2>
+<ul><li>RED: 888cad6f-8c04-5230-b7a7-1107a0ce4419 (FEATURE-Containers.md)</li></ul>
+<p>intent: The decoder accepts the valid array, inline-table, and comment-placement forms and rejects the invalid array and inline-table forms in the container conformance groups this story owns. return code: 1 stdout: FAIL valid/array/array toml-decoder: toml: line 1: invalid value &quot;[1,&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747699): 1 │[0m ints = [1, 2, 3, ] 2 │[0m floats = [1.1, 2.1, 3.1] 3 │[0m strings = [&quot;a&quot;, &quot;b&quot;, &quot;c&quot;] 4 │[0m dates = [ 5 │[0m 	1987-07-05T17:45:00Z, 6 │[0m 	1979-05-27T07:32:00, 7 │[0m 	2006-06-01, 8 │[0m 	11:00:00, 9 │[0m ] 10 │[0m comments = [ 11 │[0m          1, 12 │[0m          2, #this is ok 13 │[0m ]</p>
+<p>output from parser-cmd (PID 747699) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;[1,&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/array/bool toml-decoder: toml: line 1: invalid value &quot;[true,&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747704): 1 │[0m a = [true, false]</p>
+<p>output from parser-cmd (PID 747704) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;[true,&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/array/empty toml-decoder: toml: line 1: invalid value &quot;[[[[[]]]]]&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747707): 1 │[0m thevoid = [[[[[]]]]]</p>
+<p>output from parser-cmd (PID 747707) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;[[[[[]]]]]&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/array/hetergeneous toml-decoder: toml: line 1: invalid value &quot;[[1,&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747702): 1 │[0m mixed = [[1, 2], [&quot;a&quot;, &quot;b&quot;], [1.1, 2.1]]</p>
+<p>output from parser-cmd (PID 747702) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;[[1,&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/array/mixed-int-array toml-decoder: toml: line 1: invalid value &quot;[1,&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747700): 1 │[0m arrays-and-ints =  [1, [&quot;Arrays are not integers.&quot;]]</p>
+<p>output from parser-cmd (PID 747700) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;[1,&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/array/mixed-int-float toml-decoder: toml: line 1: invalid value &quot;[1,&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747884): 1 │[0m ints-and-floats = [1, 1.1]</p>
+<p>output from parser-cmd (PID 747884) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;[1,&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/array/mixed-int-string toml-decoder: toml: line 1: invalid value &quot;[\&quot;hi\&quot;,&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747698): 1 │[0m strings-and-ints = [&quot;hi&quot;, 42]</p>
+<p>output from parser-cmd (PID 747698) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;[\&quot;hi\&quot;,&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/array/mixed-string-table toml-decoder: toml: line 1: invalid value &quot;[&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747734): 1 │[0m contributors = [ 2 │[0m   &quot;Foo Bar &lt;foo@example.com&gt;&quot;, 3 │[0m   { name = &quot;Baz Qux&quot;, email = &quot;bazqux@example.com&quot;, url = &quot;https://example.com/bazqux&quot; } 4 │[0m ] 5 │[0m 6 │[0m # Start with a table as the first element. This tests a case that some libraries 7 │[0m # might have where they will check if the first entry is a table/map/hash/assoc 8 │[0m # array and then encode it as a table array. This was a reasonable thing to do 9 │[0m # before TOML 1.0 since arrays could only contain one type, but now it&#x27;s no 10 │[0m # longer. 11 │[0m mixed = [{k=&quot;a&quot;}, &quot;b&quot;, 1]</p>
+<p>output from parser-cmd (PID 747734) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;[&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/array/nested toml-decoder: toml: line 1: invalid value &quot;[[\&quot;a\&quot;],&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747737): 1 │[0m nest = [[&quot;a&quot;], [&quot;b&quot;]]</p>
+<p>output from parser-cmd (PID 747737) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;[[\&quot;a\&quot;],&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/array/nested-double toml-decoder: toml: line 1: invalid value &quot;[&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747735): 1 │[0m nest = [ 2 │[0m 	[ 3 │[0m 		[&quot;a&quot;], 4 │[0m 		[1, 2, [3]] 5 │[0m 	] 6 │[0m ]</p>
+<p>output from parser-cmd (PID 747735) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;[&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/array/nested-inline-table toml-decoder: toml: line 1: invalid value &quot;[&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747736): 1 │[0m a = [ { b = {} } ]</p>
+<p>output from parser-cmd (PID 747736) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;[&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/array/nospaces toml-decoder: toml: line 1: invalid value &quot;[1,2,3]&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747756): 1 │[0m ints = [1,2,3]</p>
+<p>output from parser-cmd (PID 747756) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;[1,2,3]&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/array/string-quote-comma-01 toml-decoder: toml: line 1: invalid value &quot;[&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747759): 1 │[0m title = [ 2 │[0m &quot;Client: \&quot;XXXX\&quot;, Job: XXXX&quot;, 3 │[0m &quot;Code: XXXX&quot; 4 │[0m ]</p>
+<p>output from parser-cmd (PID 747759) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;[&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/array/string-quote-comma-02 toml-decoder: toml: line 1: invalid value &quot;[&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747760): 1 │[0m title = [ &quot; \&quot;, &quot;,]</p>
+<p>output from parser-cmd (PID 747760) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;[&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/array/string-with-comma-01 toml-decoder: toml: line 1: invalid value &quot;[&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747765): 1 │[0m title = [ 2 │[0m &quot;Client: XXXX, Job: XXXX&quot;, 3 │[0m &quot;Code: XXXX&quot; 4 │[0m ]</p>
+<p>output from parser-cmd (PID 747765) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;[&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/array/string-with-comma-02 toml-decoder: toml: line 1: invalid value &quot;[&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747769): 1 │[0m title = [ 2 │[0m &quot;&quot;&quot;Client: XXXX, 3 │[0m Job: XXXX&quot;&quot;&quot;, 4 │[0m &quot;Code: XXXX&quot; 5 │[0m ]</p>
+<p>output from parser-cmd (PID 747769) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;[&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/array/strings toml-decoder: toml: line 1: invalid value &quot;[&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747777): 1 │[0m string_array = [ &quot;all&quot;, &#x27;strings&#x27;, &quot;&quot;&quot;are the same&quot;&quot;&quot;, &#x27;&#x27;&#x27;type&#x27;&#x27;&#x27;]</p>
+<p>output from parser-cmd (PID 747777) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;[&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/array/table-array-string-backslash toml-decoder: toml: line 1: invalid value &quot;[&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747788): 1 │[0m foo = [ { bar=&quot;\&quot;{{baz}}\&quot;&quot;} ]</p>
+<p>output from parser-cmd (PID 747788) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;[&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/array/trailing-comma toml-decoder: toml: line 1: invalid value &quot;[1,]&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747789): 1 │[0m arr-1 = [1,] 2 │[0m 3 │[0m arr-2 = [2,3,] 4 │[0m 5 │[0m arr-3 = [4, 6 │[0m ] 7 │[0m 8 │[0m arr-4 = [ 9 │[0m 	5, 10 │[0m 	6, 11 │[0m ]</p>
+<p>output from parser-cmd (PID 747789) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;[1,]&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/comment/everywhere toml-decoder: toml: line 11: invalid value &quot;[&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747792): 1 │[0m # Top comment. 2 │[0m   # Top comment. 3 │[0m # Top comment. 4 │[0m 5 │[0m # [no-extraneous-groups-please] 6 │[0m 7 │[0m [group] # Comment 8 │[0m answer = 42 # Comment 9 │[0m # no-extraneous-keys-please = 999 10 │[0m # Inbetween comment. 11 │[0m more = [ # Comment 12 │[0m   # What about multiple # comments? 13 │[0m   # Can you handle it? 14 │[0m   # 15 │[0m           # Evil. 16 │[0m # Evil. 17 │[0m   42, 42, # Comments within arrays are fun. 18 │[0m   # What about multiple # comments? 19 │[0m   # Can you handle it? 20 │[0m   # 21 │[0m           # Evil. 22 │[0m # Evil. 23 │[0m # ] Did I fool you? 24 │[0m ] # Hopefully not. 25 │[0m 26 │[0m # Make sure the space between the datetime and &quot;#&quot; isn&#x27;t lexed. 27 │[0m dt = 1979-05-27T07:32:12-07:00  # c 28 │[0m d = 1979-05-27 # Comment 29 │[0m 30 │[0m [[aot]] # Comment 31 │[0m k = 98 # Comment 32 │[0m [[aot]]# Comment 33 │[0m k = 99# Comment</p>
+<p>output from parser-cmd (PID 747792) (stderr): 1 │[0m toml-decoder: toml: line 11: invalid value &quot;[&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/comment/tricky toml-decoder: toml: line 20: invalid value &quot;[&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747793): 1 │[0m [section]#attached comment 2 │[0m #[notsection] 3 │[0m one = &quot;11&quot;#cmt 4 │[0m two = &quot;22#&quot; 5 │[0m three = &#x27;#&#x27; 6 │[0m 7 │[0m four = &quot;&quot;&quot;# no comment 8 │[0m # nor this 9 │[0m #also not comment&quot;&quot;&quot;#is_comment 10 │[0m 11 │[0m five = 5.5#66 12 │[0m six = 6#7 13 │[0m 8 = &quot;eight&quot; 14 │[0m #nine = 99 15 │[0m ten = 10e2#1 16 │[0m eleven = 1.11e1#23 17 │[0m 18 │[0m [&quot;hash#tag&quot;] 19 │[0m &quot;#!&quot; = &quot;hash bang&quot; 20 │[0m arr3 = [ &quot;#&quot;, &#x27;#&#x27;, &quot;&quot;&quot;###&quot;&quot;&quot; ] 21 │[0m arr4 = [ 1,# 9, 9, 22 │[0m 2#,9 23 │[0m ,#9 24 │[0m 3#] 25 │[0m ,4] 26 │[0m arr5 = [[[[#[&quot;#&quot;], 27 │[0m [&quot;#&quot;]]]]#] 28 │[0m ] 29 │[0m tbl1 = { &quot;#&quot; = &#x27;}#&#x27;}#}}</p>
+<p>output from parser-cmd (PID 747793) (stderr): 1 │[0m toml-decoder: toml: line 20: invalid value &quot;[&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/inline-table/array-01 toml-decoder: toml: line 1: invalid value &quot;[&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747794): 1 │[0m arr = [ {&#x27;a&#x27;= 1}, {&#x27;a&#x27;= 2} ] 2 │[0m 3 │[0m people = [{first_name = &quot;Bruce&quot;, last_name = &quot;Springsteen&quot;}, 4 │[0m           {first_name = &quot;Eric&quot;, last_name = &quot;Clapton&quot;}, 5 │[0m           {first_name = &quot;Bob&quot;, last_name = &quot;Seger&quot;}]</p>
+<p>output from parser-cmd (PID 747794) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;[&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/inline-table/array-02 toml-decoder: toml: line 4: invalid value &quot;{&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747805): 1 │[0m # &quot;No newlines are allowed between the curly braces unless they are valid within 2 │[0m # a value&quot; 3 │[0m 4 │[0m a = { a = [ 5 │[0m ]}</p>
+<p>output from parser-cmd (PID 747805) (stderr): 1 │[0m toml-decoder: toml: line 4: invalid value &quot;{&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/inline-table/array-03 toml-decoder: toml: line 1: invalid value &quot;{&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747815): 1 │[0m b = { a = [ 2 │[0m 		1, 3 │[0m 		2, 4 │[0m 	], b = [ 5 │[0m 		3, 6 │[0m 		4, 7 │[0m 	]}</p>
+<p>output from parser-cmd (PID 747815) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;{&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/inline-table/bool toml-decoder: toml: line 1: invalid value &quot;{a&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747821): 1 │[0m a = {a = true, b = false}</p>
+<p>output from parser-cmd (PID 747821) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;{a&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/inline-table/empty toml-decoder: toml: line 1: invalid value &quot;{}&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747822): 1 │[0m empty1 = {} 2 │[0m empty2 = { } 3 │[0m empty_in_array = [ { not_empty = 1 }, {} ] 4 │[0m empty_in_array2 = [{},{not_empty=1}] 5 │[0m many_empty = [{},{},{}] 6 │[0m nested_empty = {&quot;empty&quot;={}} 7 │[0m with_cmt ={            }#nothing here</p>
+<p>output from parser-cmd (PID 747822) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;{}&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/inline-table/end-in-bool toml-decoder: toml: line 1: invalid value &quot;{&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747824): 1 │[0m black = { python=&quot;&gt;3.6&quot;, version=&quot;&gt;=18.9b0&quot;, allow_prereleases=true }</p>
+<p>output from parser-cmd (PID 747824) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;{&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/inline-table/inline-table toml-decoder: toml: line 1: invalid value &quot;{&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747827): 1 │[0m name        = { first = &quot;Tom&quot;, last = &quot;Preston-Werner&quot; } 2 │[0m point       = { x = 1, y = 2 } 3 │[0m simple      = { a = 1 } 4 │[0m str-key     = { &quot;a&quot; = 1 } 5 │[0m table-array = [{ &quot;a&quot; = 1 }, { &quot;b&quot; = 2 }]</p>
+<p>output from parser-cmd (PID 747827) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;{&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/inline-table/key-dotted-01 toml-decoder: toml: line 1: invalid value &quot;{&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747832): 1 │[0m a = {   a.b  =  1   } 2 │[0m b = {   &quot;a&quot;.&quot;b&quot;  =  1   } 3 │[0m c = {   a   .   b  =  1   } 4 │[0m d = {   &#x27;a&#x27;   .   &quot;b&quot;  =  1   } 5 │[0m e = {a.b=1}</p>
+<p>output from parser-cmd (PID 747832) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;{&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/inline-table/key-dotted-02 toml-decoder: toml: line 1: invalid value &quot;{a.b.c&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747841): 1 │[0m many.dots.here.dot.dot.dot = {a.b.c = 1, a.b.d = 2}</p>
+<p>output from parser-cmd (PID 747841) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;{a.b.c&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/inline-table/key-dotted-03 toml-decoder: toml: line 2: invalid value &quot;{d.e=1}&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747850): 1 │[0m [tbl] 2 │[0m a.b.c = {d.e=1} 3 │[0m 4 │[0m [tbl.x] 5 │[0m a.b.c = {d.e=1}</p>
+<p>output from parser-cmd (PID 747850) (stderr): 1 │[0m toml-decoder: toml: line 2: invalid value &quot;{d.e=1}&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/inline-table/key-dotted-04 toml-decoder: toml: line 2: invalid value &quot;{a.b=1}&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747851): 1 │[0m [[arr]] 2 │[0m t = {a.b=1} 3 │[0m T = {a.b=1} 4 │[0m 5 │[0m [[arr]] 6 │[0m t = {a.b=2} 7 │[0m T = {a.b=2}</p>
+<p>output from parser-cmd (PID 747851) (stderr): 1 │[0m toml-decoder: toml: line 2: invalid value &quot;{a.b=1}&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/inline-table/key-dotted-05 toml-decoder: toml: line 1: invalid value &quot;[{a.b&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747855): 1 │[0m arr-1 = [{a.b = 1}] 2 │[0m arr-2 = [&quot;str&quot;, {a.b = 1}] 3 │[0m 4 │[0m arr-3 = [{a.b = 1}, {a.b = 2}] 5 │[0m arr-4 = [&quot;str&quot;, {a.b = 1}, {a.b = 2}]</p>
+<p>output from parser-cmd (PID 747855) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;[{a.b&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/inline-table/key-dotted-06 toml-decoder: toml: line 1: invalid value &quot;[&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747857): 1 │[0m top.dot.dot = [ 2 │[0m 	{dot.dot.dot = 1}, 3 │[0m 	{dot.dot.dot = 2}, 4 │[0m ]</p>
+<p>output from parser-cmd (PID 747857) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;[&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/inline-table/key-dotted-07 toml-decoder: toml: line 1: invalid value &quot;[&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747861): 1 │[0m arr = [ 2 │[0m 	{a.b = [{c.d = 1}]} 3 │[0m ]</p>
+<p>output from parser-cmd (PID 747861) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;[&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/inline-table/multiline toml-decoder: toml: line 1: invalid value &quot;{&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747871): 1 │[0m tbl_multiline = { a = 1, b = &quot;&quot;&quot; 2 │[0m multiline 3 │[0m &quot;&quot;&quot;, c = &quot;&quot;&quot;and yet 4 │[0m another line&quot;&quot;&quot;, d = 4 }</p>
+<p>output from parser-cmd (PID 747871) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;{&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/inline-table/nest toml-decoder: toml: line 1: invalid value &quot;{&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747885): 1 │[0m tbl_tbl_empty = { tbl_0 = {} } 2 │[0m tbl_tbl_val   = { tbl_1 = { one = 1 } } 3 │[0m tbl_arr_tbl   = { arr_tbl = [ { one = 1 } ] } 4 │[0m arr_tbl_tbl   = [ { tbl = { one = 1 } } ] 5 │[0m 6 │[0m # Array-of-array-of-table is interesting because it can only 7 │[0m # be represented in inline form. 8 │[0m arr_arr_tbl_empty = [ [ {} ] ] 9 │[0m arr_arr_tbl_val = [ [ { one = 1 } ] ] 10 │[0m arr_arr_tbls  = [ [ { one = 1 }, { two = 2 } ] ]</p>
+<p>output from parser-cmd (PID 747885) (stderr): 1 │[0m toml-decoder: toml: line 1: invalid value &quot;{&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/inline-table/spaces toml-decoder: toml: line 2: invalid value &quot;{&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747901): 1 │[0m # https://github.com/toml-lang/toml-test/issues/146 2 │[0m clap-1 = { version = &quot;4&quot;  , features = [&quot;derive&quot;, &quot;cargo&quot;] } 3 │[0m 4 │[0m # Contains some literal tabs! 5 │[0m clap-2 = { version = &quot;4&quot;	   	,	  	features = [   &quot;derive&quot; 	  ,  	  &quot;cargo&quot;   ]   , nest   =   {  	  &quot;a&quot;   =   &#x27;x&#x27;  , 	  &#x27;b&#x27;   = [ 1.5    ,   9.0  ]  }  }</p>
+<p>output from parser-cmd (PID 747901) (stderr): 1 │[0m toml-decoder: toml: line 2: invalid value &quot;{&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/key/start toml-decoder: toml: line 32: invalid value &quot;{---&quot;</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 747897): 1 │[0m # Table and keys can start with any character; there is no requirement for it to 2 │[0m # start with a letter. 3 │[0m 4 │[0m [-key] 5 │[0m -key = 1 6 │[0m 7 │[0m [_key] 8 │[0m _key = 2 9 │[0m 10 │[0m [1key] 11 │[0m 1key = 3 12 │[0m 13 │[0m [-] 14 │[0m - = 4 15 │[0m 16 │[0m [_] 17 │[0m _ = 5 18 │[0m 19 │[0m [1] 20 │[0m 1 = 6 21 │[0m 22 │[0m [---] 23 │[0m --- = 7 24 │[0m 25 │[0m [<strong>_] 26 │[0m _</strong> = 8 27 │[0m 28 │[0m [111] 29 │[0m 111 = 9 30 │[0m 31 │[0m [inline] 32 │[0m --- = {--- = 10, ___ = 11, 111 = 12}</p>
+<p>output from parser-cmd (PID 747897) (stderr): 1 │[0m toml-decoder: toml: line 32: invalid value &quot;{---&quot; 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>toml-test v2.2.0 [/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/build/.drydock-candidates/da6cd5fc-a4b9-484b-83ed-b3064da473a5/68f0e772-e47a-4935-91a7-79d80b3da850/application/toml-decoder] [no encoder] skipped tests: 789 valid tests:   2 passed, 39 failed encoder tests: no encoder command given invalid tests:  54 passed,  0 failed</p>
+<p>harness: /home/barlo/.local/bin/toml-test toml-test v2.2.0; go1.24.6 linux/amd64; race=false; cgo=true stderr: --- drydock: values at failure --- result = CompletedProcess(args=[&#x27;sh&#x27;, &#x27;sources/stage_test.sh&#x27;, &#x27;valid/array/<strong>,valid/inline-table/</strong>,valid/comment/everywhere,valid/comment/tricky,valid/key/start,invalid/array/<strong>,invalid/inline-table/</strong>&#x27;], returncode=1, stdout=&#x27;FAIL valid/array/array\n     toml-decoder: toml: line 1: invalid value &quot;[1,&quot;\n \n     Exit 1\n\n     input sent to parser-cmd (PID 747699):\n        1 │\x1b[0m ints = [1, 2, 3, ]\n… (+23679 chars) --- drydock: end values --- Traceback (most recent call last): File &quot;888cad6f-8c04-5230-b7a7-1107a0ce4419.py&quot;, line 10, in &lt;module&gt; assert result.returncode == 0, result.returncode ^^^^^^^^^^^^^^^^^^^^^^<br>AssertionError: 1</p>
+<h2>Post-build programmatic acceptance</h2>
+<ul><li>PASS: 888cad6f-8c04-5230-b7a7-1107a0ce4419 (FEATURE-Containers.md)</li></ul>
+<p>intent: The decoder accepts the valid array, inline-table, and comment-placement forms and rejects the invalid array and inline-table forms in the container conformance groups this story owns. target interpreter: /home/barlo/.local/share/uv/tools/drydock-sdd/bin/python3 provisioning: not required return code: 0 stdout: toml-test v2.2.0 [/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/build/.drydock-candidates/da6cd5fc-a4b9-484b-83ed-b3064da473a5/68f0e772-e47a-4935-91a7-79d80b3da850/application/toml-decoder] [no encoder] skipped tests: 789 valid tests:  41 passed,  0 failed encoder tests: no encoder command given invalid tests:  54 passed,  0 failed</p>
+<p>harness: /home/barlo/.local/bin/toml-test toml-test v2.2.0; go1.24.6 linux/amd64; race=false; cgo=true</p>
+<h2>Build summary</h2>
+<p>I&#x27;ll start by inspecting the build directory and the existing decoder source.The decoder currently rejects inline arrays. Next I&#x27;ll read the scalar parser, the CLI, and check whether the harness is installed.Harness is installed at <code>~/.local/bin/toml-test</code>. I&#x27;ll get a baseline of the existing tests and the gate before editing.Baseline: unit tests pass, and the gate shows 39 valid-case failures and 54 invalid passes. Before designing the change I need the datetime and string entry points, since array and inline-table values call into them.The design is clear now. Before writing code I&#x27;ll check two things: whether <code>isValueTerminator</code> is used elsewhere, and whether any existing unit test asserts that arrays or inline tables are rejected (those would become wrong once the feature lands).Neither existing test depends on arrays or inline tables being rejected; the two &quot;unterminated array&quot; cases stay invalid under the new parser. Now I&#x27;ll make the changes: a new <code>containers.go</code> for arrays and inline tables, a dispatch in <code>parseValue</code>, and comma/bracket terminators for bare tokens.Next, wire the dispatch into <code>parseValue</code> and update the stale <code>Decode</code> doc comment.Inline tables are stored as leaf values, so the existing header and dotted-key checks already reject extending them. Only the bare-token terminators need to change so <code>,</code>, <code>]</code>, and <code>}</code> end a value inside a container.Now I&#x27;ll run the declared gate and the existing unit tests.The declared gate now passes (exit 0: 41 valid passed, 54 invalid passed, up from 2 and 54). Next I&#x27;ll add deterministic unit tests beside the code, covering the boundaries and closure rules, using the same act-and-read-back helpers as the rest of the suite.I&#x27;ll fix one awkwardly named case, then run the full package tests with verbose output for the new tests.All 93 new subtests pass with no failures, and <code>gofmt</code>/<code>vet</code> are clean. I&#x27;ll re-run the declared gate on the final tree and check the changed-file list.Arrays, inline tables, and inline-table closure are implemented. The declared gate passes with exit 0: valid tests went from 2 to 41 passing, and invalid tests stayed at 54 passing.</p>
+<ul><li><strong>Arrays:</strong> any value type, mixed and nested. Newlines and comments are allowed before values, commas, and the closing bracket, and one trailing comma is accepted. Leading, doubled, or missing commas are rejected.</li><li><strong>Inline tables:</strong> single-line, comma-separated pairs with dotted keys and nested values. A trailing comma and a newline between the braces are rejected.</li><li><strong>Closure:</strong> inline tables are stored as closed leaf values, so later dotted keys, <code>[table]</code> headers, and <code>[[array]]</code> headers that try to extend them are rejected.</li></ul>
+<p>Verification:</p>
+<ul><li><code>gofmt -l .</code> and <code>go vet ./...</code> are clean.</li><li><code>go test -count=1 ./...</code> passes, including 93 new subtests in <code>containers_test.go</code>.</li><li>I ran only the scoped gate, not the full suite, as the story declares <code>Suite: scoped</code>.</li></ul>
+<p>FILES CHANGED:</p>
+<ul><li>internal/toml/containers.go (new: array and inline-table parsing)</li><li>internal/toml/containers_test.go (new: deterministic tests for the forms and the closure rules)</li><li>internal/toml/toml.go (<code>parseValue</code> dispatches <code>[</code> and <code>{</code>; <code>Decode</code> doc comment updated)</li><li>internal/toml/scalars.go (<code>,</code>, <code>]</code>, <code>}</code> end a bare value token)</li><li>toml-decoder (rebuilt binary; the staged gate script rebuilds it, and it was already modified before I started)</li></ul>
+<p>SUMMARY: Inline tables are stored as closed leaf values rather than as open tables. That makes the closure rules fall out of the existing checks: any later dotted key or header that walks into a leaf is already rejected. The <code>sources/</code> directory is unchanged.</p>
+<p>&lt;blueprint-decisions&gt; [{&quot;spec&quot;:&quot;FEATURE-Containers.md&quot;,&quot;severity&quot;:&quot;Low&quot;,&quot;subject&quot;:&quot;Representation of inline tables in the parser tree&quot;,&quot;decision&quot;:&quot;Options were an open table node flagged as inline, or a closed leaf value. I stored each inline table as a leaf value holding a converted Table. This makes the closure rules follow from existing header and dotted-key checks without a new origin kind. Acceptable?&quot;}] &lt;/blueprint-decisions&gt;</p>
+<p>RESULT: SUCCESS</p>
+<p>FILES CHANGED:</p>
+<ul><li>internal/toml/containers.go</li><li>internal/toml/containers_test.go</li><li>internal/toml/toml.go</li><li>internal/toml/scalars.go</li><li>toml-decoder</li></ul>
+<p>SUMMARY: Implemented arrays of any value type (mixed, nested, multi-line with comments and one trailing comma), single-line inline tables (comma-separated pairs, dotted keys, no trailing comma, no newline between braces), and inline-table closure. Declared gate <code>sh sources/stage_test.sh &#x27;valid/array/**,valid/inline-table/**,valid/comment/everywhere,valid/comment/tricky,valid/key/start,invalid/array/**,invalid/inline-table/**&#x27;</code> exits 0 (valid 41/41, invalid 54/54). Unit tests: <code>go test -count=1 ./...</code> passes; <code>gofmt -l .</code> and <code>go vet ./...</code> are clean. Full conformance suite was not run because this story is scoped.</p>
+<p>BLOCKERS:</p>
+<ul><li>None.</li></ul></article>
+</main>
+</body>
+</html>

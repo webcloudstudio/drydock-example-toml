@@ -1,0 +1,79 @@
+{
+  "target": "toml",
+  "expect": {
+    "verdict": "PASSED"
+  },
+  "sources": [
+    "sources/INSTRUCTIONS.md",
+    "sources/toml-v1.0.0.md",
+    "sources/full_test.sh",
+    "sources/stage_contract.sh",
+    "sources/stage_test.sh",
+    "sources/run_conformance.sh",
+    "sources/setup_harness.sh"
+  ],
+  "updates": [],
+  "sea_trials": "inputs/SEA_TRIALS.md",
+  "technology_stack": "inputs/TECHNOLOGY_STACK.md",
+  "test_command": [
+    "sh",
+    "sources/full_test.sh"
+  ],
+  "acceptance": {
+    "full": [
+      "sh",
+      "sources/full_test.sh"
+    ],
+    "stages": {
+      "architecture": [
+        "sh",
+        "sources/stage_contract.sh",
+        "architecture"
+      ],
+      "decoder-contract": [
+        "sh",
+        "sources/stage_contract.sh",
+        "decoder"
+      ],
+      "parser-lexical-scalars": [
+        "sh",
+        "sources/stage_test.sh",
+        "valid/bool/**,valid/integer/**,valid/float/**,invalid/bool/**,invalid/integer/**,invalid/float/**"
+      ],
+      "parser-strings": [
+        "sh",
+        "sources/stage_test.sh",
+        "valid/string/**,invalid/string/**"
+      ],
+      "parser-lexical-boundaries": [
+        "sh",
+        "sources/stage_test.sh",
+        "valid/comment/after-literal-no-ws,valid/comment/at-eof,valid/comment/at-eof2,valid/comment/noeol,valid/comment/nonascii,invalid/control/**,invalid/encoding/**"
+      ],
+      "parser-keys": [
+        "sh",
+        "sources/stage_test.sh",
+        "valid/key/dotted-01,valid/key/dotted-02,valid/key/empty-01,valid/key/empty-02,valid/key/empty-03,valid/key/equals-nospace,valid/key/numeric-01,valid/key/numeric-02,valid/key/numeric-03,valid/key/numeric-04,valid/key/numeric-05,valid/key/numeric-06,valid/key/numeric-07,valid/key/numeric-08,valid/key/quoted-unicode,valid/key/special-chars,valid/key/special-word,valid/key/zero,invalid/key/**"
+      ],
+      "parser-tables": [
+        "sh",
+        "sources/stage_test.sh",
+        "valid/table/**,valid/key/dotted-03,valid/key/space,valid/key/escapes,valid/key/dotted-empty,valid/key/dotted-04,valid/key/alphanum,valid/key/case-sensitive,valid/key/like-date,valid/key/quoted-dots,invalid/table/**"
+      ],
+      "parser-arrays-inline": [
+        "sh",
+        "sources/stage_test.sh",
+        "valid/array/**,valid/inline-table/**,valid/comment/everywhere,valid/comment/tricky,valid/key/start,invalid/array/**,invalid/inline-table/**"
+      ],
+      "parser-datetimes": [
+        "sh",
+        "sources/stage_test.sh",
+        "valid/datetime/**,invalid/datetime/**,invalid/local-date/**,invalid/local-datetime/**,invalid/local-time/**"
+      ],
+      "conformance": [
+        "sh",
+        "sources/full_test.sh"
+      ]
+    }
+  }
+}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/toml/blueprint/ARCHITECTURE.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/toml/blueprint/ARCHITECTURE.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/toml/blueprint/ARCHITECTURE.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 7b4451cd-3f1f-4812-aaf6-98cd3febafd4 drydock_core_id: 7b4451cd-3f1f-4812-aaf6-98cd3febafd4</p>
+<hr>
+<h1>ARCHITECTURE: TOML Decoder Module</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261121 V1</td></tr><tr><td>Description</td><td>Module layout, package boundary, and toolchain floor for the TOML v1.0.0 decoder command.</td></tr><tr><td>Depends On</td><td>—</td></tr><tr><td>Provides</td><td>cmd/toml-decoder, internal/toml</td></tr><tr><td>Phase</td><td>1</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p>The decoder is one Go module that uses the standard library only. A command package reads TOML from stdin and writes tagged JSON to stdout. A parser package owns all TOML syntax and the tagged value model.</p>
+<h2>Module Layout</h2>
+<pre><code>go.mod                       # module github.com/owner/toml-decoder; go directive 1.22; no require directive
+cmd/toml-decoder/main.go     # package main: reads stdin, calls toml.Decode, encodes stdout
+internal/toml/               # package toml: Decode, the tagged value model, and its JSON encoding</code></pre>
+<h2>Module Ownership</h2>
+<div class="scroll"><table><thead><tr><th>Boundary</th><th>Owner</th><th>Low-level APIs it may use</th></tr></thead><tbody><tr><td>stdin, stdout, stderr, exit status</td><td>cmd/toml-decoder</td><td>io, os, encoding/json</td></tr><tr><td>TOML syntax, key/table semantics, value typing</td><td>internal/toml</td><td>strings, strconv, unicode, unicode/utf8, time, math, errors</td></tr><tr><td>Tagged JSON encoding of values and tables</td><td>internal/toml (types implementing json.Marshaler)</td><td>encoding/json</td></tr></tbody></table></div>
+<p><code>internal/toml</code> is not importable outside this module. <code>cmd/toml-decoder</code> never parses TOML itself.</p>
+<h2>Toolchain Floor</h2>
+<ul><li>The <code>go</code> directive in <code>go.mod</code> is <code>1.22</code> or newer.</li><li><code>go.mod</code> contains no <code>require</code> directive.</li><li>Only standard-library packages are imported anywhere in the module.</li></ul>
+<h2>Decisions Recorded</h2>
+<ul><li>Invalid input, read failure, and encode failure write a diagnostic to stderr, write nothing to stdout, and exit 1. Success exits 0 (Q-004).</li><li>The <code>architecture</code> story carries <code>covers: architecture</code> and has no <code>accepts:</code> (Q-001, Q-003).</li><li>The product has no persistent state and no DATABASE.md (Q-005).</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC architecture-go-mod ===<br>Intent: The root module file declares no third-party requirement and names a Go toolchain of 1.22 or newer.</p>
+<p>import re</p>
+<p>with open(&quot;go.mod&quot;, encoding=&quot;utf-8&quot;) as stream: gomod = stream.read()</p>
+<p>assert re.search(r&quot;^\s*require[\s(]&quot;, gomod, re.MULTILINE) is None, gomod match = re.search(r&quot;^go (\d+)\.(\d+)&quot;, gomod, re.MULTILINE) assert match is not None, gomod assert (int(match.group(1)), int(match.group(2))) &gt;= (1, 22), gomod === END AC architecture-go-mod ===</p>
+<p>=== AC architecture-packages-build ===<br>Intent: The command package and the parser package both compile from this module.</p>
+<p>import os import subprocess</p>
+<p>for package in [&quot;./cmd/toml-decoder&quot;, &quot;./internal/toml&quot;]: build = subprocess.run( [&quot;go&quot;, &quot;build&quot;, &quot;-o&quot;, os.devnull, package], capture_output=True, text=True, ) print(package, build.stdout, build.stderr) assert build.returncode == 0, (package, build.returncode) === END AC architecture-packages-build ===</p>
+<p>=== AC architecture-stage-gate ===<br>Intent: The governed architecture gate passes for this module.</p>
+<p>import subprocess</p>
+<p>result = subprocess.run( [&quot;sh&quot;, &quot;sources/stage_contract.sh&quot;, &quot;architecture&quot;], capture_output=True, text=True, ) print(result.stdout) print(result.stderr) assert result.returncode == 0, result.returncode === END AC architecture-stage-gate ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Do not import any third-party module, including <code>github.com/BurntSushi/toml</code>, <code>github.com/pelletier/go-toml</code>, and <code>github.com/naoina/toml</code>.</li><li>Do not add a <code>require</code> directive to <code>go.mod</code>.</li><li>Do not modify <code>sources/full_test.sh</code>, <code>sources/run_conformance.sh</code>, or <code>sources/setup_harness.sh</code>.</li><li>Do not change the stdin, stdout, and exit-status contract through the module layout.</li></ul></article>
+</main>
+</body>
+</html>

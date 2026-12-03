@@ -1,0 +1,14 @@
+<requirement name="run-decoder-unfiltered-conformance" stories="architecture,conformance">
+scoring entry point. Do not filter, skip, or reinterpret.
+</requirement>
+<requirement name="pin-harness-version" stories="conformance">
+The version setup_harness.sh installs. run_conformance.sh refuses a different one, so a passing verdict names a specific exam rather than whichever harness was on PATH.
+</requirement>
+<unattached story="decoder-contract"/>
+<unattached story="parser-strings"/>
+<unattached story="parser-datetimes"/>
+<unattached story="parser-keys"/>
+<unattached story="parser-lexical-boundaries"/>
+<unattached story="parser-lexical-scalars"/>
+<unattached story="parser-tables"/>
+<unattached story="parser-arrays-inline"/>

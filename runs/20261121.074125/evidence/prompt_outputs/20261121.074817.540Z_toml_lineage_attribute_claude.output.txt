@@ -1,0 +1,15 @@
+<requirement name="standard-library-only-module" stories="architecture">
+go.mod declares a forbidden third-party dependency
+</requirement>
+<requirement name="decode-valid-toml-to-tagged-json" stories="decoder-contract,parser-lexical-scalars">
+assert decoded == {"answer": {"type": "integer", "value": "42"}}
+</requirement>
+<requirement name="reject-malformed-toml" stories="decoder-contract,parser-arrays-inline">
+echo "malformed TOML exited successfully" >&2
+</requirement>
+<unattached story="parser-strings"/>
+<unattached story="parser-datetimes"/>
+<unattached story="parser-keys"/>
+<unattached story="parser-lexical-boundaries"/>
+<unattached story="parser-tables"/>
+<unattached story="conformance"/>

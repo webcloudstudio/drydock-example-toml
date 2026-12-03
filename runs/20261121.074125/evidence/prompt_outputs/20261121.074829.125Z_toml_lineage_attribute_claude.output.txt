@@ -1,0 +1,14 @@
+<requirement name="run-story-slice-conformance" stories="architecture,conformance">
+Same contract as full_test.sh, scoped to the cases a single story owns: build the decoder, then run the installed toml-test suite over the pattern given as $1.
+</requirement>
+<requirement name="exit-status-is-verdict" stories="conformance">
+Exit status is the verdict and the whole verdict. Do not filter, skip, or reinterpret.
+</requirement>
+<unattached story="decoder-contract"/>
+<unattached story="parser-strings"/>
+<unattached story="parser-datetimes"/>
+<unattached story="parser-keys"/>
+<unattached story="parser-lexical-boundaries"/>
+<unattached story="parser-lexical-scalars"/>
+<unattached story="parser-tables"/>
+<unattached story="parser-arrays-inline"/>

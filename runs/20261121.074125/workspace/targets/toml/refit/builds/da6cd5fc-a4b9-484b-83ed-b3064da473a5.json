@@ -1,0 +1,111 @@
+{
+  "applied": {
+    "32434f99-8e19-4f5a-ac2e-188b143e46a2": 1,
+    "3990a017-7551-43e5-8a80-46cda82ea0c1": 1,
+    "3ac55507-b2dd-4b8e-a0a2-1af306d40582": 1,
+    "3bbdd23a-d72f-458d-a14d-ef0c8565a474": 1,
+    "555b77f5-7d4f-4466-a844-07ef6a6a89dd": 1,
+    "7b4451cd-3f1f-4812-aaf6-98cd3febafd4": 1,
+    "a30f7c67-5829-4a17-b711-79dda7add8d5": 1,
+    "d0c248c3-94f9-427f-836a-707c42fe25b2": 1,
+    "f1ed0046-21c8-4b0f-954d-6f2a7a75d2b4": 1,
+    "fb0fc4ce-a94e-4869-b78e-6d0c47011e1c": 1
+  },
+  "build_id": "da6cd5fc-a4b9-484b-83ed-b3064da473a5",
+  "consumed_contracts": {
+    "32434f99-8e19-4f5a-ac2e-188b143e46a2": [],
+    "3990a017-7551-43e5-8a80-46cda82ea0c1": [],
+    "3ac55507-b2dd-4b8e-a0a2-1af306d40582": [],
+    "3bbdd23a-d72f-458d-a14d-ef0c8565a474": [],
+    "555b77f5-7d4f-4466-a844-07ef6a6a89dd": [],
+    "7b4451cd-3f1f-4812-aaf6-98cd3febafd4": [],
+    "a30f7c67-5829-4a17-b711-79dda7add8d5": [],
+    "d0c248c3-94f9-427f-836a-707c42fe25b2": [],
+    "f1ed0046-21c8-4b0f-954d-6f2a7a75d2b4": [],
+    "fb0fc4ce-a94e-4869-b78e-6d0c47011e1c": []
+  },
+  "directories": [
+    "cmd",
+    "cmd/toml-decoder",
+    "internal",
+    "internal/toml",
+    "sources"
+  ],
+  "files": {
+    "README.md": "97e4034fe62b6465dce4cbc600fa74b078b8557147335d0408ab5758ea4c1b25",
+    "cmd/toml-decoder/main.go": "e49215342de702bf06cc72fd2010add1072177754bb58fea74106f2b7a522359",
+    "cmd/toml-decoder/main_test.go": "55dc0ce87158d9f24d1825d48eb6bd746860f7ec455f45b378cc6712a67735e9",
+    "go.mod": "97228cf0198f0234539cce3936fab4d14d3221a02cc79b3c0f64e358bb0afc1e",
+    "internal/toml/containers.go": "fcf8e7962b0086a0fef25cda00ce52bcd4aa2383ec5b8acabe581b0be85741f3",
+    "internal/toml/containers_test.go": "a15fc504fb126fe66fab898085c1145fcc2444955ded51595a466b8d68d74b01",
+    "internal/toml/datetime.go": "120d898a8ec42e0aa508b1fd965f9e33e99c623ddb27249631402b21920d524e",
+    "internal/toml/datetime_test.go": "2dfab4f8db844a1975ee4d9dd08e49a66e2eb0052bf8eaf9185f145852ad2b89",
+    "internal/toml/decode_test.go": "03b0f1152180bdd4b8e03cfc823d1b34b9c4107782552f2dcf2167be836af3b9",
+    "internal/toml/keys_test.go": "724bec8fac120e6a6b24380f45d8a1dc0d12d6a47931e3477fb70a6ec7b3b23f",
+    "internal/toml/lexical_test.go": "7669e3d3ee186d5cee98486199447590fd3f914c92cafe0e69db3a0dff7bc9f3",
+    "internal/toml/scalars.go": "8cd496d323c266bffa11fc4fd8ec230118e647b54f5162e50f94ab9d793ef406",
+    "internal/toml/scalars_test.go": "30c94a12596194562a7355e60e3428dd7e2df1b80b7f91025a0a28e636a8de3c",
+    "internal/toml/strings.go": "be932dfe36afd3062c5d673ed8b2b831ad468a75812928a5981b7093e2e537c8",
+    "internal/toml/strings_test.go": "d58771229431bc535277140eab598129dd455c4af89e5717c4c32ec518ebd88a",
+    "internal/toml/tables.go": "1088a62ce35f694824a9a7781069b791bf5887f72c49146353f637949fb2539e",
+    "internal/toml/tables_test.go": "ca0011f003712e257f16ed7b4f05a8944950be995d8e96959e34f31a66698c72",
+    "internal/toml/toml.go": "f0c8928bd772bab83acf94f5cba4826813369365eefcef7ea6054257bf91de2b",
+    "internal/toml/toml_test.go": "9218aab74189011bdfebacc6695ebaf297e3686c0bc76e7d4737b825c34dda7a",
+    "sources/full_test.sh": "54fcd3c5b0b92e31d7c4c90c3a04ff65617600dcd858947455cda8fbcb2800a6",
+    "sources/run_conformance.sh": "15ecb784a928f4835ca1620341fcaf8af6bcf97ffd26aa8946c9ceecff475afe",
+    "sources/setup_harness.sh": "a94f9cee6ae45b4265e244f40b882f9692f59c67aff16953d2db837fb3885a56",
+    "sources/stage_contract.sh": "c95f3a314d9d8099bf27a64404a7eba213710c2948d41c1ce6c44f87f225227b",
+    "sources/stage_test.sh": "93254a9d7ac72f19345b48fc36faffb1dc79dcc66f55cf18fee48c2cdce988cd",
+    "toml-decoder": "ba75582cbfaf7ad39b6e0d60a15b336062d465cfebf0d44872c9f270d49d9368"
+  },
+  "last_passing_commit": "ad74c2e4cfe3f2ad21570d16ab8403164e991d8c",
+  "last_step": {
+    "application_commit": "ad74c2e4cfe3f2ad21570d16ab8403164e991d8c",
+    "consumed_contracts": {
+      "32434f99-8e19-4f5a-ac2e-188b143e46a2": [],
+      "3990a017-7551-43e5-8a80-46cda82ea0c1": [],
+      "3ac55507-b2dd-4b8e-a0a2-1af306d40582": [],
+      "3bbdd23a-d72f-458d-a14d-ef0c8565a474": [],
+      "555b77f5-7d4f-4466-a844-07ef6a6a89dd": [],
+      "7b4451cd-3f1f-4812-aaf6-98cd3febafd4": [],
+      "a30f7c67-5829-4a17-b711-79dda7add8d5": [],
+      "d0c248c3-94f9-427f-836a-707c42fe25b2": [],
+      "f1ed0046-21c8-4b0f-954d-6f2a7a75d2b4": [],
+      "fb0fc4ce-a94e-4869-b78e-6d0c47011e1c": []
+    },
+    "governing": [
+      {
+        "blueprint_id": "d0c248c3-94f9-427f-836a-707c42fe25b2",
+        "core_id": "d0c248c3-94f9-427f-836a-707c42fe25b2",
+        "criterion_id": "1b3ee1e3-7133-5dc9-872c-db7f5f44cfc9",
+        "local_id": "conformance-full-suite",
+        "revision_sha256": "51aa91dbecaacfb5cd1e63b8f78b13d2e5bac68c0c5e1522d682f82cf9dc5de0",
+        "source_commit": "19ad88be0539661d8ec6348263c251891caf992d",
+        "source_path": "blueprint/FEATURE-Conformance.md",
+        "specification_revision": 1
+      }
+    ],
+    "operation_id": "68f0e772-e47a-4935-91a7-79d80b3da850",
+    "supersessions": [],
+    "versions": {
+      "32434f99-8e19-4f5a-ac2e-188b143e46a2": 1,
+      "3990a017-7551-43e5-8a80-46cda82ea0c1": 1,
+      "3ac55507-b2dd-4b8e-a0a2-1af306d40582": 1,
+      "3bbdd23a-d72f-458d-a14d-ef0c8565a474": 1,
+      "555b77f5-7d4f-4466-a844-07ef6a6a89dd": 1,
+      "7b4451cd-3f1f-4812-aaf6-98cd3febafd4": 1,
+      "a30f7c67-5829-4a17-b711-79dda7add8d5": 1,
+      "d0c248c3-94f9-427f-836a-707c42fe25b2": 1,
+      "f1ed0046-21c8-4b0f-954d-6f2a7a75d2b4": 1,
+      "fb0fc4ce-a94e-4869-b78e-6d0c47011e1c": 1
+    }
+  },
+  "publication_operation": "68f0e772-e47a-4935-91a7-79d80b3da850",
+  "resources": {
+    ".venv": null,
+    "venv": null
+  },
+  "retired_criteria": [],
+  "schema_version": 1,
+  "workspace": "/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/build/toml"
+}

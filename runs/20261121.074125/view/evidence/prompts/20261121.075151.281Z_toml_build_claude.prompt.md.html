@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompts/20261121.075151.281Z_toml_build_claude.prompt.md</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompts/20261121.075151.281Z_toml_build_claude.prompt.md</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompts/20261121.075151.281Z_toml_build_claude.prompt.md">Raw file</a></div></header>
+<article class="doc"><h1>System Instructions</h1>
+<p>This prompt is divided into three sections:</p>
+<ol><li><strong>System Instructions</strong> (this section) — structural orientation only. Do not treat this</li></ol>
+<p>section as task input.</p>
+<ol><li><strong>Input Context</strong> — begins with the heading <code># Input Context</code>. All blocks are wrapped in</li></ol>
+<p><code>&lt;pblock&gt;</code> tags. Two block types:</p>
+<ul><li>File blocks: <code>&lt;pblock filename=&quot;&lt;name&gt;&quot; role=&quot;&lt;role&gt;&quot; guidance=&quot;...&quot;&gt;</code> — optional</li></ul>
+<p><code>guidance</code> attribute carries context-specific instructions; content is in a fenced block.</p>
+<ul><li>Metadata/section blocks: <code>&lt;pblock label=&quot;&lt;label&gt;&quot; kind=&quot;&lt;kind&gt;&quot;&gt;</code> — job parameters,</li></ul>
+<p>rules, instructions, or group headers.</p>
+<ol><li><strong>Agent Task</strong> — begins with the heading <code># Agent Task</code>. Defines your persona, constraints,</li></ol>
+<p>and required outputs. Read all input context before acting on this section.</p>
+<h1>Input Context</h1>
+<p>&lt;pblock label=&quot;Build block job&quot; kind=&quot;job&quot;&gt;</p>
+<h2>Build block job</h2>
+<ul><li>TARGET: toml</li><li>BUILD_DIRECTORY: /home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/build/.drydock-candidates/da6cd5fc-a4b9-484b-83ed-b3064da473a5/68f0e772-e47a-4935-91a7-79d80b3da850/application</li><li>WORKING_DIRECTORY: /home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/build/.drydock-candidates/da6cd5fc-a4b9-484b-83ed-b3064da473a5/68f0e772-e47a-4935-91a7-79d80b3da850/application</li><li>BUILD_BLOCK: Block 3 · Service (block-3)</li><li>STORIES: TOML string forms: basic, multi-line basic, literal, and multi-line literal, with escape and control-character rules. (parser-strings), Offset date-time, local date-time, local date, and local time forms, with millisecond precision and truncation. (parser-datetimes), Bare, quoted, and dotted key forms and key-definition redefinition rules. (parser-keys), Comments, disallowed control characters, and UTF-8 encoding validation. (parser-lexical-boundaries), Booleans, integers, and floats, including 64-bit range enforcement and special float values. (parser-lexical-scalars)</li><li>DATE: 2026-11-21</li><li>BUILD_SCOPE: exactly one MANIFEST.md build block</li></ul>
+<p>&lt;/pblock&gt;</p>
+<p>&lt;pblock label=&quot;Stories in this block&quot; kind=&quot;section&quot;&gt;</p>
+<h2>Stories in this block</h2>
+<ul><li>TOML string forms: basic, multi-line basic, literal, and multi-line literal, with escape and control-character rules. (parser-strings) [story]</li><li>Offset date-time, local date-time, local date, and local time forms, with millisecond precision and truncation. (parser-datetimes) [story]</li><li>Bare, quoted, and dotted key forms and key-definition redefinition rules. (parser-keys) [story]</li><li>Comments, disallowed control characters, and UTF-8 encoding validation. (parser-lexical-boundaries) [story]</li><li>Booleans, integers, and floats, including 64-bit range enforcement and special float values. (parser-lexical-scalars) [story]</li></ul>
+<p>&lt;/pblock&gt;</p>
+<p>&lt;pblock label=&quot;Files on disk&quot; kind=&quot;section&quot;&gt;</p>
+<h2>Files on disk in the build directory</h2>
+<ul><li>sources/full_test.sh</li><li>sources/run_conformance.sh</li><li>sources/setup_harness.sh</li><li>sources/stage_contract.sh</li><li>sources/stage_test.sh</li></ul>
+<p>These are the only imported files present on disk. Every other file named in this prompt is supplied as prompt context and is not on disk; read it here and do not report it as a missing input.</p>
+<p>&lt;/pblock&gt;</p>
+<h2>COMPASS - Target Orientation</h2>
+<p>&lt;pblock filename=&quot;COMPASS.md&quot; role=&quot;compass&quot; path=&quot;/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/workspace/targets/toml/COMPASS.md&quot; guidance=&quot;Important: This is the core project intent, constraints, and guardrails. It should have presecedence in conflicts.&quot;&gt;</p>
+<pre><code># COMPASS: TOML
+
+## Compass
+This product is a TOML v1.0.0 decoder written in Go. It reads a TOML document from stdin and writes its tagged JSON encoding to stdout. Its correctness is judged entirely by the upstream toml-test conformance suite, run through `sh sources/full_test.sh`. Rejecting invalid input is scored as heavily as accepting valid input, so the parser must be strict and must not be merely permissive.
+
+## Constraints
+- Go module that uses the standard library only. `go.mod` declares no `require` directives.
+- Command entry point at `./cmd/toml-decoder`. Parser lives in `internal/toml`.
+- Stdin in, tagged JSON out on stdout with exit 0. Invalid input writes a diagnostic to stderr and exits non-zero.
+- Takes no arguments, reads no configuration files, and has no side effects.
+- The harness is installed once with network access. No network access at test time after that.
+- `sources/full_test.sh`, `sources/run_conformance.sh`, and `sources/setup_harness.sh` are hash-verified and read-only.
+
+## Guardrails
+- Never import a third-party TOML module or any third-party module.
+- Never modify `sources/full_test.sh`, `sources/run_conformance.sh`, or `sources/setup_harness.sh`. Change the decoder, not the entry point.
+- Never filter, skip, or reinterpret suite cases.
+- Never write non-JSON to stdout for invalid input.
+- Reject invalid TOML as strictly as valid TOML is accepted.
+- Never assert a suite case count or the text of the summary line.
+
+&lt;!-- drydock:build-write-guardrail:start --&gt;
+## Build Write Guardrail
+
+- Authorized build directory: `/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/build/.drydock-candidates/da6cd5fc-a4b9-484b-83ed-b3064da473a5/68f0e772-e47a-4935-91a7-79d80b3da850/application`
+- Authorized Target directory: `/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/workspace/targets/toml`
+- Build agents have permission to create, modify, and remove files required by the active build block inside these authorized directories.
+- No path outside these authorized directories may be modified.
+- Protected Drydock artifacts:
+  - `/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/workspace/targets/toml/blueprint/`
+  - `/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/workspace/targets/toml/MANIFEST.md`
+  - `/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/workspace/targets/toml/COMPASS.md`
+  - `/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/workspace/targets/toml/QuarterDeck/`
+  - `/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/workspace/targets/toml/evidence/`
+&lt;!-- drydock:build-write-guardrail:end --&gt;</code></pre>
+<p>&lt;/pblock&gt;</p>
+<h2>STACK - Technology HOW</h2>
+<p>&lt;pblock filename=&quot;go_compact.md&quot; role=&quot;stack&quot; path=&quot;/home/barlo/projects/drydock/Rigging/languages/go/go_compact.md&quot;&gt;</p>
+<pre><code>&lt;!-- Compacted from Rigging/languages/go/go.md sha256=7b0b6a4c62cc322dcb2bbb50769f47aefc74574e1ca06c3429e28e2f0f20544f on 2026-11-01 by Rigging maintenance --&gt;
+
+## Foundation Contract
+
+The published shape of this foundation. It is built before every other foundation: a web server,
+a database, or a CLI is built *into* this tree, this environment, and this test runner. Carried
+verbatim into `go_compact.md`.
+
+- source_root: internal/
+- test_command: go test ./...
+- environment: the module declared in `go.mod`; no vendored toolchain
+- dependencies: `go.mod`
+
+```
+project/
+  go.mod                  # module path; the Go toolchain version
+  cmd/                    # one directory per binary, each package main
+  internal/               # application packages; not importable outside this module
+  bin/                    # launchers; each runs the toolchain, never a vendored copy
+```
+
+Application foundations add packages under `internal/`. The generated persistence library is a
+separate module at `persistence/`, linked by the root `go.mod`.
+
+### Native application layouts and fixtures
+
+Initialize the root `go.mod` in the language foundation before the DATABASE block.
+Use `cmd/app/main.go` for process startup, `internal/cli` for CLI behavior, and
+`internal/appserver` for HTTP behavior. The root application module requires
+`drydock.local/persistence v0.0.0` with `replace drydock.local/persistence =&gt; ./persistence`;
+the generated persistence directory owns its nested module. Run both module test suites.
+
+For a CLI, expose `Run(args []string, stdout, stderr io.Writer) int`, use a local
+`flag.FlagSet` with `flag.ContinueOnError`, and test with `bytes.Buffer`. Only main calls
+`os.Exit`. For HTTP, expose `NewHandler(...) http.Handler` using `net/http.ServeMux`.
+Use `httptest.NewRecorder` and `httptest.NewRequest` for handler tests, or
+`httptest.NewServer` with `t.Cleanup(server.Close)` when testing a real HTTP client.
+Keep business logic in application packages and persistence access in the shipped library.
+
+### How do we execute and measure Acceptance Criteria in this language?
+
+An Acceptance Criterion (AC) is an executable check of Blueprint-required behavior. Native tests
+use `testing` in `*_test.go`; the project gate is `go test ./...`. Within the existing Blueprint
+Python AC container, execute a named test through the shipped helper:
+
+```python
+from drydock_go import run_test
+result = run_test(&quot;./internal/orders&quot;, &quot;TestCreateOrder&quot;)
+assert result.passed, (result.status, result.stdout, result.stderr)
+```
+
+Drydock stages this helper beside the criterion. It runs `go test -json -count=1 -run` with an
+exact test name, retains output and per-test outcomes, and rejects absent/skipped tests as proof.
+The enclosing AC provides identity, timeout, result storage and repair state. Compilation errors
+remain distinct from assertion failures in `result.status`. Coverage and persistence observations
+require explicit instrumentation per criterion; unavailable observations are unknown.
+
+A criterion that exercises the command line runs the built executable through the same helper,
+never `go run`, which reports every non-zero program exit as 1:
+
+```python
+from drydock_go import cli_runner
+code, out, err = cli_runner(&quot;--top&quot;, &quot;0&quot;, &quot;data.csv&quot;)
+assert code == 2, (code, out, err)
+```
+
+`cli_runner` builds the single `./cmd/&lt;name&gt;` main package once with `go build` and returns
+`(exit_code, stdout, stderr)`; pass `package=&quot;./cmd/&lt;name&gt;&quot;` when there are several, and `input=`
+for standard input. A failed build settles the criterion as `execution-error`.
+
+The native bridge emits the versioned measurement envelope with producer `drydock.go`.
+Native code coverage and service interactions remain unavailable/unknown; Python-container
+coverage does not measure Go application code. Missing traces establish no absence of impact.
+Native producers can supply application-relative elements and interactions through the same
+JSONL protocol without changing execution, result or timeout contracts.
+
+### How does this language provide the shared persistence contract?
+
+Use the shipped module in `Rigging/languages/go/persistence/`. Drydock copies it to the Target&#x27;s
+`persistence/`, generates `schema.go`, `testing.go` and a schema command from `DATABASE.md`, and
+links it into the existing root `go.mod` as `drydock.local/persistence`. Driver versions and sums
+are shipped; SQLite uses `go-sqlite3` (a C compiler and CGO are required), PostgreSQL uses `lib/pq`.
+Run `go mod download` during dependency provisioning; execution requires these modules available.
+
+Call `persistence.OpenDatabase(ctx, dsn)`, then typed methods such as
+`db.Tickets.List(ctx, persistence.TicketsListInput{Status: &quot;open&quot;})`. Methods return a value and
+an error. Optional inputs use pointers; read results are generated structs. Undeclared operations
+and unsupported field types fail explicitly. Use `OpenSession(ctx, dsn)` for native database criteria;
+empty DSN selects the configured, provisioned application store. Defer its cleanup and check the
+returned error: it rolls back on success and failure, never applies schema or deletes the store.
+Pass the same Store to the feature. Other connections and external effects require committed,
+idempotent criteria with owned records and supported cleanup. Both engines retain autocommit
+outside explicit rollback scopes.
+
+The Go library and generator are verified on SQLite and PostgreSQL. Keep application SQL inside
+the library; agents write callers. The language foundation must create `go.mod` before the
+DATABASE step. Python Blueprint AC containers invoke the native Go tests through `run_test`.
+
+---
+
+# Go Best Practices — Contract Surface
+
+## Toolchain and Module Layout
+
+### config_key: go.mod
+The module declaration specifies the module path, minimum Go version, and exact dependencies.
+
+Constraints: Go 1.22 or newer is required; `go.sum` is committed; `go mod tidy` runs after dependency changes; application logic resides in `internal/`; binaries reside in `cmd/&lt;name&gt;/`; `pkg/` is used only for externally imported libraries.
+
+### Rule: toolchain-validation
+Before writing code, verify the installed Go version and stop when it is older than 1.22.
+
+## Errors
+
+### function LoadConfig
+Loads and parses a configuration file.
+
+| Parameter | Type |
+|---|---|
+| `path` | `string` |
+
+Returns `*Config` and `error`.
+
+Constraints: Return errors instead of panicking; wrap added context with `%w`; callers inspect errors with `errors.Is` or `errors.As`; error strings are lowercase without trailing punctuation.
+
+## Types and Interfaces
+
+### interface Store
+Provides access to stored data.
+
+| Method | Parameters | Returns |
+|---|---|---|
+| `Get` | `context.Context`, `id string` | `[]byte`, `error` |
+
+Constraints: Interfaces are defined by consumers, contain one or two methods, and functions accept interfaces but return concrete types.
+
+### function Render
+Renders data retrieved from a store.
+
+| Parameter | Type |
+|---|---|
+| `ctx` | `context.Context` |
+| `s` | `Store` |
+| `id` | `string` |
+
+Returns `[]byte` and `error`.
+
+### type Buffer
+Provides a usable zero-value byte buffer.
+
+### Buffer.Write
+Appends bytes to the buffer.
+
+| Parameter | Type |
+|---|---|
+| `p` | `[]byte` |
+
+Returns the number of bytes written and `error`.
+
+Constraints: The zero value is usable; `context.Context` is the first parameter for I/O, blocking, or spawned-work functions.
+
+## Concurrency
+
+### function Fetch
+Fetches results concurrently for a list of URLs.
+
+| Parameter | Type |
+|---|---|
+| `ctx` | `context.Context` |
+| `urls` | `[]string` |
+
+Returns `[]Result` and `error`.
+
+Constraints: Every goroutine has an owner, cancellation path, failure-reporting path, and wait; cancellation flows through `context.Context`; the sender closes channels; shared state uses mutexes and handoff uses channels; builds and CI run `go test -race`.
+
+## Testing
+
+### function ParseDuration
+Parses a duration string.
+
+| Parameter | Type |
+|---|---|
+| `input` | `string` |
+
+Returns `time.Duration` and `error`.
+
+Constraints: Tests use the standard `testing` package, table-driven subtests with `t.Run`, informative failure messages, offline deterministic fixtures, `testdata/`, `t.TempDir()`, and `t.Cleanup()`; no network, credentials, or wall-clock sleeps.
+
+## Build and Verification
+
+### Rule: verification-commands
+The project passes the following commands before commit:
+
+```bash
+gofmt -l .
+go vet ./...
+go build ./...
+go test -race -cover ./...
+```
+
+Constraints: `gofmt -l .` emits no filenames; `CGO_ENABLED=0` is used unless a dependency requires cgo; release builds use `-trimpath`; verification commands are wrapped in one `bin/` script.
+
+## Dependencies
+
+### Rule: dependency-management
+Dependencies use the standard library where practical and exact versions for external modules.
+
+Constraints: Check the standard library first; never use `@latest` in committed configuration; run `go mod tidy` after dependency changes; evaluate maintenance, transitive dependencies, and licensing; deprecated or archived dependencies are defects to schedule.</code></pre>
+<p>&lt;/pblock&gt;</p>
+<h2>CONTEXT - Read-Only Support</h2>
+<p>&lt;pblock filename=&quot;ARCHITECTURE_compact.md&quot; role=&quot;context&quot; path=&quot;/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/workspace/targets/toml/blueprint/ARCHITECTURE_compact.md&quot;&gt;</p>
+<pre><code>&lt;!-- Compacted from ARCHITECTURE.md sha256=5fce66f1475d50403362217c68be699a7d2f375870361288a2908f239c92d0a8 on 2026-11-21 by drydock build agent --&gt;
+
+Module: github.com/owner/toml-decoder; go 1.22; no require directive; stdlib only.
+Packages: cmd/toml-decoder (stdin, stdout, stderr, exit status); internal/toml (syntax, typing, tagged JSON via json.Marshaler). internal/toml is not importable outside the module.
+Exit contract: success exits 0; invalid input, read failure, or encode failure writes a diagnostic to stderr, nothing to stdout, and exits 1.
+Gates: sources/stage_contract.sh architecture; sources/stage_contract.sh decoder.</code></pre>
+<p>&lt;/pblock&gt;</p>
+<h2>IMPLEMENTS - Authoritative Step Specifications</h2>
+<p>&lt;pblock label=&quot;Implementation recency anchor&quot; kind=&quot;section&quot;&gt; The files in this section are the load-bearing specifications for this build block. Build these files exactly. Treat earlier sections as constraints and context.</p>
+<p>&lt;/pblock&gt;</p>
+<p>&lt;pblock filename=&quot;FEATURE-Strings.md&quot; role=&quot;implements&quot; path=&quot;/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/workspace/targets/toml/blueprint/FEATURE-Strings.md&quot; guidance=&quot;Feature Specification&quot;&gt;</p>
+<pre><code>---
+drydock_blueprint_id: fb0fc4ce-a94e-4869-b78e-6d0c47011e1c
+drydock_core_id: fb0fc4ce-a94e-4869-b78e-6d0c47011e1c
+---
+# FEATURE: TOML String Forms
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261121 V1 |
+| Description | Basic, multi-line basic, literal, and multi-line literal strings with escape and control-character rules. |
+| Depends On  | FEATURE-Decoder.md |
+| Provides    | — |
+| Phase       | 3 |
+
+## Purpose
+
+`internal/toml` decodes all four TOML v1.0.0 string forms from `sources/toml-v1.0.0.md`. Decoded strings are tagged with type `string`.
+
+## Behavior
+
+- Basic strings (`&quot;...&quot;`) reject an unescaped quotation mark, an unescaped backslash, and the disallowed control characters. The compact escapes `\b \t \n \f \r \&quot; \\`, plus `\uXXXX` and `\UXXXXXXXX` whose values are Unicode scalar values, are accepted. Every other escape sequence is a parse error, including surrogate code points.
+- Multi-line basic strings (`&quot;&quot;&quot;...&quot;&quot;&quot;`) trim one newline immediately after the opening delimiter. A line-ending backslash trims the backslash, the whitespace before it, and all following whitespace and newlines up to the next non-whitespace character or the closing delimiter. Control characters other than tab, LF, and CR are rejected.
+- Literal strings (`&#x27;...&#x27;`) perform no escaping and must stay on one line.
+- Multi-line literal strings (`&#x27;&#x27;&#x27;...&#x27;&#x27;&#x27;`) trim one newline immediately after the opening delimiter and perform no escaping. Sequences of three or more single quotes inside them are a parse error.
+
+## Interface
+
+- Consumes `toml.Decode`; produces tagged values of type `string`.
+
+## Programmatic Acceptance
+
+=== AC strings-basic-escapes ===
+Intent: A basic string decodes its compact and Unicode escape sequences to the characters they name.
+
+from drydock_go import cli_runner
+import json
+
+expected = &quot;a\tb\&quot;c\\d\u00e9&quot;
+source = &#x27;text = &quot;a\\tb\\&quot;c\\\\d\\u00e9&quot;\n&#x27;
+code, out, err = cli_runner(input=source)
+assert code == 0, (code, out, err)
+assert json.loads(out)[&quot;text&quot;] == {&quot;type&quot;: &quot;string&quot;, &quot;value&quot;: expected}, (source, out)
+=== END AC strings-basic-escapes ===
+
+=== AC strings-invalid-escape ===
+Intent: Unlisted escape sequences, non-scalar Unicode escapes, and newlines inside a literal string are each rejected with failure status and empty stdout.
+
+from drydock_go import cli_runner
+
+invalid_sources = [
+    &#x27;text = &quot;bad\\q&quot;\n&#x27;,
+    &#x27;text = &quot;surrogate\\uD800&quot;\n&#x27;,
+    &quot;text = &#x27;one\ntwo&#x27;\n&quot;,
+]
+for source in invalid_sources:
+    code, out, err = cli_runner(input=source)
+    assert code == 1, (source, code, out, err)
+    assert out == &quot;&quot;, (source, out, err)
+=== END AC strings-invalid-escape ===
+
+=== AC strings-multiline-basic ===
+Intent: Multi-line basic strings trim the newline after the opening delimiter and apply line-ending backslashes.
+
+from drydock_go import cli_runner
+import json
+
+cases = [
+    (&#x27;text = &quot;&quot;&quot;\nfirst \\\n\n   second&quot;&quot;&quot;\n&#x27;, &quot;first second&quot;),
+    (&#x27;text = &quot;&quot;&quot;\nline1\nline2&quot;&quot;&quot;\n&#x27;, &quot;line1\nline2&quot;),
+]
+for source, expected in cases:
+    code, out, err = cli_runner(input=source)
+    assert code == 0, (source, code, out, err)
+    assert json.loads(out)[&quot;text&quot;] == {&quot;type&quot;: &quot;string&quot;, &quot;value&quot;: expected}, (source, out)
+=== END AC strings-multiline-basic ===
+
+=== AC strings-literal-no-escape ===
+Intent: Literal and multi-line literal strings keep backslashes exactly as written.
+
+from drydock_go import cli_runner
+import json
+
+literal_value = &quot;C:\\Users\\nodejs&quot;
+sources = [
+    &quot;text = &#x27;&quot; + literal_value + &quot;&#x27;\n&quot;,
+    &quot;text = &#x27;&#x27;&#x27;\n&quot; + literal_value + &quot;&#x27;&#x27;&#x27;\n&quot;,
+]
+for source in sources:
+    code, out, err = cli_runner(input=source)
+    assert code == 0, (source, code, out, err)
+    assert json.loads(out)[&quot;text&quot;] == {&quot;type&quot;: &quot;string&quot;, &quot;value&quot;: literal_value}, (source, out)
+=== END AC strings-literal-no-escape ===
+
+=== AC strings-stage-gate ===
+Intent: The string forms pass their governed slice of the authoritative conformance suite.
+Suite: scoped
+
+import subprocess
+
+result = subprocess.run(
+    [&quot;sh&quot;, &quot;sources/stage_test.sh&quot;, &quot;valid/string/**,invalid/string/**&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0, result.returncode
+=== END AC strings-stage-gate ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Reject invalid TOML strings as strictly as valid ones are accepted.
+- Never accept an escape sequence the specification does not list.
+- Never filter, skip, or reinterpret suite cases to pass the string gate.</code></pre>
+<p>&lt;/pblock&gt;</p>
+<p>&lt;pblock filename=&quot;FEATURE-Datetimes.md&quot; role=&quot;implements&quot; path=&quot;/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/workspace/targets/toml/blueprint/FEATURE-Datetimes.md&quot; guidance=&quot;Feature Specification&quot;&gt;</p>
+<pre><code>---
+drydock_blueprint_id: 555b77f5-7d4f-4466-a844-07ef6a6a89dd
+drydock_core_id: 555b77f5-7d4f-4466-a844-07ef6a6a89dd
+---
+# FEATURE: Datetimes
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261121 V1 |
+| Description | Offset date-time, local date-time, local date, and local time forms, with millisecond precision and truncation, for the `toml.Decode` parser. |
+
+## Purpose
+
+`toml.Decode` recognizes the four TOML datetime forms and rejects malformed or out-of-range values. It encodes each one in the tagged JSON form defined by `sources/INSTRUCTIONS.md`.
+
+## Behavior
+
+### Forms
+
+- An offset date-time is an RFC 3339 date and time with a UTC `Z` or a `+HH:MM` / `-HH:MM` offset. Example: `1979-05-27T07:32:00Z`.
+- A space may replace the `T` delimiter between date and time in an offset date-time.
+- A local date-time is an RFC 3339 date and time with no offset. Example: `1979-05-27T07:32:00`.
+- A local date is the date part alone. Example: `1979-05-27`.
+- A local time is the time part alone. Example: `07:32:00`.
+- Each time form may carry fractional seconds.
+
+### Precision
+
+- Millisecond precision is required. Fractional seconds keep at most three digits.
+- Digits beyond the third are truncated, not rounded. For example, `00:32:00.999999` keeps `.999` and never becomes `.000` or `01`.
+
+### Encoding
+
+- An offset date-time is encoded as RFC 3339 with its offset. Its type is `datetime`.
+- A local date-time is encoded as RFC 3339 without an offset. Its type is `datetime-local`.
+- A local date is encoded as its date part. Its type is `date-local`.
+- A local time is encoded as its time part. Its type is `time-local`.
+- Every encoded datetime value is a JSON string in the tagged form `{&quot;type&quot;: &quot;&lt;TYPE&gt;&quot;, &quot;value&quot;: &quot;&lt;VALUE&gt;&quot;}`.
+
+### Rejection
+
+- Out-of-range components, such as a month or day outside the calendar range, or an hour or minute outside its range, are invalid.
+- Malformed forms, such as missing components, wrong separators, or a missing offset sign, are invalid.
+
+## Programmatic Acceptance
+
+=== AC parser-datetimes-gate ===
+Intent: The decoder accepts the valid offset, local, and time datetime forms and rejects the invalid datetime forms in the datetime conformance groups this story owns.
+Suite: scoped
+
+import subprocess
+
+PATTERN = &quot;valid/datetime/**,invalid/datetime/**,invalid/local-date/**,invalid/local-datetime/**,invalid/local-time/**&quot;
+result = subprocess.run(
+    [&quot;sh&quot;, &quot;sources/stage_test.sh&quot;, PATTERN],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0, result.returncode
+=== END AC parser-datetimes-gate ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- The decoder uses the Go standard library only. The `time` package is permitted. No third-party TOML or other module is imported.
+- The parser is written from `sources/toml-v1.0.0.md`, not from an existing TOML library.
+- Fractional seconds are truncated to millisecond precision and never rounded.
+- Suite cases are never filtered, skipped, or reinterpreted. This story runs only its own patterns.
+- Invalid input writes nothing to stdout.</code></pre>
+<p>&lt;/pblock&gt;</p>
+<p>&lt;pblock filename=&quot;FEATURE-Keys.md&quot; role=&quot;implements&quot; path=&quot;/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/workspace/targets/toml/blueprint/FEATURE-Keys.md&quot; guidance=&quot;Feature Specification&quot;&gt;</p>
+<pre><code>---
+drydock_blueprint_id: 3bbdd23a-d72f-458d-a14d-ef0c8565a474
+drydock_core_id: 3bbdd23a-d72f-458d-a14d-ef0c8565a474
+---
+# FEATURE: Keys
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261121 V1 |
+| Description | Bare, quoted, and dotted key forms, and the key-definition rules that govern redefinition, for the `toml.Decode` parser. |
+
+## Purpose
+
+`toml.Decode` accepts every valid TOML key form and rejects malformed keys and conflicting key definitions. Key handling is built on the decoder-contract command and extends `internal/toml`.
+
+## Behavior
+
+### Key forms
+
+- A bare key contains only ASCII letters, ASCII digits, underscores, and dashes. A bare key made only of digits, such as `1234`, is a string key.
+- A bare key must be non-empty. An empty bare key is invalid.
+- A quoted key follows the basic string rules of FEATURE-Strings (double-quoted, with escapes) or the literal string rules (single-quoted, with no escapes). An empty quoted key is valid and names the empty key.
+- A dotted key joins bare and quoted keys with `.`. Whitespace around each dot-separated part is ignored. Indentation is whitespace.
+- Keys are case-sensitive. A bare key and a quoted key with identical content name the same key.
+
+### Key definition
+
+- A key defined directly by a key/value pair may not be defined again in the same table.
+- A dotted key creates each intermediate table that does not already exist. It may extend a table that an earlier dotted key created implicitly.
+- A dotted key may not turn an integer or other non-table value into a table. `fruit.apple = 1` followed by `fruit.apple.smooth = true` is invalid.
+- A key/value pair must be followed by a newline or end of file.
+- A dotted key whose parts are digit-only bare keys, such as `3.14159 = &quot;pi&quot;`, is a two-part dotted key with string parts `3` and `14159`. It is not a float.
+- Redefinition of tables that are defined by `[table]` headers is governed by FEATURE-Tables.
+
+## Programmatic Acceptance
+
+=== AC parser-keys-gate ===
+Intent: The decoder accepts the valid key forms and rejects the invalid key forms in the key conformance groups this story owns.
+Suite: scoped
+
+import subprocess
+
+PATTERN = &quot;valid/key/dotted-01,valid/key/dotted-02,valid/key/empty-01,valid/key/empty-02,valid/key/empty-03,valid/key/equals-nospace,valid/key/numeric-01,valid/key/numeric-02,valid/key/numeric-03,valid/key/numeric-04,valid/key/numeric-05,valid/key/numeric-06,valid/key/numeric-07,valid/key/numeric-08,valid/key/quoted-unicode,valid/key/special-chars,valid/key/special-word,valid/key/zero,invalid/key/**&quot;
+result = subprocess.run(
+    [&quot;sh&quot;, &quot;sources/stage_test.sh&quot;, PATTERN],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0, result.returncode
+=== END AC parser-keys-gate ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- The decoder uses the Go standard library only. No third-party TOML or other module is imported.
+- The parser is written from `sources/toml-v1.0.0.md`, not from an existing TOML library.
+- Suite cases are never filtered, skipped, or reinterpreted. This story runs only its own pattern.
+- Invalid input writes nothing to stdout.</code></pre>
+<p>&lt;/pblock&gt;</p>
+<p>&lt;pblock filename=&quot;FEATURE-Boundaries.md&quot; role=&quot;implements&quot; path=&quot;/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/workspace/targets/toml/blueprint/FEATURE-Boundaries.md&quot; guidance=&quot;Feature Specification&quot;&gt;</p>
+<pre><code>---
+drydock_blueprint_id: 32434f99-8e19-4f5a-ac2e-188b143e46a2
+drydock_core_id: 32434f99-8e19-4f5a-ac2e-188b143e46a2
+---
+# FEATURE: TOML Comments, Control Characters, and Encoding
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261121 V1 |
+| Description | Comment syntax, disallowed control characters, and UTF-8 validation of the input document. |
+| Depends On  | FEATURE-Decoder.md |
+| Provides    | — |
+| Phase       | 3 |
+
+## Purpose
+
+`internal/toml` treats a hash outside a string as the start of a comment, enforces the control-character rules the specification names, and requires valid UTF-8 input.
+
+## Behavior
+
+- A hash outside a string starts a comment that runs to the end of the line or end of file. A comment may end the document with or without a trailing newline.
+- A tab is allowed inside a comment. Other control characters (U+0000 to U+0008, U+000A to U+001F, U+007F) are parse errors in a comment, a literal string, or a basic string.
+- Input that is not valid UTF-8 is a parse error, including invalid bytes inside a comment.
+- A comment directly after a literal value with no whitespace is valid.
+
+## Interface
+
+- Consumes `toml.Decode`; produces no new tagged types.
+
+## Programmatic Acceptance
+
+=== AC boundaries-comment-valid ===
+Intent: Comments at end of file, with or without a trailing newline, and comments containing a tab or non-ASCII text leave the document value unchanged.
+Encoding: utf-8
+
+from drydock_go import cli_runner
+import json
+
+expected_value = &quot;1&quot;
+sources = [
+    &quot;a = 1 # note&quot;,
+    &quot;a = 1 # note\n&quot;,
+    &quot;a = 1 # tab\tinside\n&quot;,
+    &quot;a = 1 # caf\u00e9 \u4e2d\n&quot;,
+]
+for source in sources:
+    code, out, err = cli_runner(input=source)
+    assert code == 0, (source, code, out, err)
+    assert json.loads(out) == {&quot;a&quot;: {&quot;type&quot;: &quot;integer&quot;, &quot;value&quot;: expected_value}}, (source, out)
+=== END AC boundaries-comment-valid ===
+
+=== AC boundaries-comment-after-literal ===
+Intent: A comment written directly after a basic string with no whitespace is accepted.
+
+from drydock_go import cli_runner
+import json
+
+expected_value = &quot;x&quot;
+source = &#x27;a = &quot;x&quot;# note\n&#x27;
+code, out, err = cli_runner(input=source)
+assert code == 0, (code, out, err)
+assert json.loads(out) == {&quot;a&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;value&quot;: expected_value}}, out
+=== END AC boundaries-comment-after-literal ===
+
+=== AC boundaries-control-rejected ===
+Intent: Disallowed control characters in a comment, a literal string, and a basic string are each rejected with failure status and empty stdout.
+
+from drydock_go import cli_runner
+
+sources = [
+    &quot;a = 1 # bell\x07\n&quot;,
+    &quot;a = 1 # del\x7f\n&quot;,
+    &quot;a = &#x27;x\x01&#x27;\n&quot;,
+    &#x27;a = &quot;x\x01&quot;\n&#x27;,
+]
+for source in sources:
+    code, out, err = cli_runner(input=source)
+    assert code == 1, (source, code, out, err)
+    assert out == &quot;&quot;, (source, out, err)
+=== END AC boundaries-control-rejected ===
+
+=== AC boundaries-invalid-utf8 ===
+Intent: Input bytes that are not valid UTF-8 are rejected, whether they appear in a value or in a comment.
+
+import subprocess
+
+build = subprocess.run(
+    [&quot;go&quot;, &quot;build&quot;, &quot;-o&quot;, &quot;toml-decoder&quot;, &quot;./cmd/toml-decoder&quot;],
+    capture_output=True, text=True,
+)
+print(build.stdout)
+print(build.stderr)
+assert build.returncode == 0, build.returncode
+
+payloads = [
+    b&#x27;a = &quot;\xff&quot;\n&#x27;,
+    b&quot;a = 1 # \xff\n&quot;,
+]
+for payload in payloads:
+    result = subprocess.run([&quot;./toml-decoder&quot;], input=payload, capture_output=True)
+    print(result.stderr)
+    assert result.returncode == 1, (payload, result.returncode)
+    assert result.stdout == b&quot;&quot;, (payload, result.stdout)
+=== END AC boundaries-invalid-utf8 ===
+
+=== AC boundaries-stage-gate ===
+Intent: The comment, control-character, and encoding cases pass their governed slice of the authoritative conformance suite.
+Suite: scoped
+
+import subprocess
+
+pattern = (
+    &quot;valid/comment/after-literal-no-ws,valid/comment/at-eof,valid/comment/at-eof2,&quot;
+    &quot;valid/comment/noeol,valid/comment/nonascii,invalid/control/**,invalid/encoding/**&quot;
+)
+result = subprocess.run(
+    [&quot;sh&quot;, &quot;sources/stage_test.sh&quot;, pattern],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0, result.returncode
+=== END AC boundaries-stage-gate ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Reject control characters the specification names in every context it names them.
+- Never accept invalid UTF-8 input.
+- Never filter, skip, or reinterpret suite cases to pass the boundary gate.</code></pre>
+<p>&lt;/pblock&gt;</p>
+<p>&lt;pblock filename=&quot;FEATURE-Scalars.md&quot; role=&quot;implements&quot; path=&quot;/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/workspace/targets/toml/blueprint/FEATURE-Scalars.md&quot; guidance=&quot;Feature Specification&quot;&gt;</p>
+<pre><code>---
+drydock_blueprint_id: a30f7c67-5829-4a17-b711-79dda7add8d5
+drydock_core_id: a30f7c67-5829-4a17-b711-79dda7add8d5
+---
+# FEATURE: TOML Booleans, Integers, and Floats
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261121 V1 |
+| Description | Booleans, decimal, hexadecimal, octal, and binary integers, and IEEE 754 floats with special values. |
+| Depends On  | FEATURE-Decoder.md |
+| Provides    | — |
+| Phase       | 3 |
+
+## Purpose
+
+`internal/toml` decodes booleans, integers, and floats from `sources/toml-v1.0.0.md`, and rejects malformed or out-of-range numbers.
+
+## Behavior
+
+- Booleans are the lowercase tokens `true` and `false`, tagged `bool`.
+- Integers accept an optional sign on decimal values, underscores between digits, and the `0x`, `0o`, and `0b` prefixes. Leading zeros on decimal values, a leading plus on prefixed values, and underscores adjacent to a prefix or to a non-digit are parse errors.
+- Integers must fit the signed 64-bit range. An out-of-range integer is a parse error, never a lossy value.
+- The integer `value` is the base-10 text of the number, for example `0xdead_beef` encodes as `3735928559`.
+- Floats are IEEE 754 binary64 with an integer part and a fractional and/or exponent part. Digits are required on both sides of a decimal point. Bare `.7`, `7.`, and `3.e+20` are parse errors.
+- The special values `inf`, `+inf`, `-inf`, `nan`, `+nan`, and `-nan` are accepted in lowercase only. Float `value` text is the shortest decimal that round-trips to the same binary64 value; the special values are spelled `inf`, `-inf`, and `nan`.
+
+## Interface
+
+- Consumes `toml.Decode`; produces tagged values of types `bool`, `integer`, and `float`.
+
+## Programmatic Acceptance
+
+=== AC scalars-bool ===
+Intent: The boolean tokens decode to tagged booleans that keep their written text.
+
+from drydock_go import cli_runner
+import json
+
+literals = {&quot;flag&quot;: &quot;true&quot;, &quot;other&quot;: &quot;false&quot;}
+source = &quot;&quot;.join(f&quot;{key} = {text}\n&quot; for key, text in literals.items())
+code, out, err = cli_runner(input=source)
+assert code == 0, (code, out, err)
+decoded = json.loads(out)
+for key, text in literals.items():
+    assert decoded[key] == {&quot;type&quot;: &quot;bool&quot;, &quot;value&quot;: text}, (key, decoded[key])
+=== END AC scalars-bool ===
+
+=== AC scalars-integer-bases ===
+Intent: Decimal, hexadecimal, octal, and binary integers decode to the base-10 value of the number they spell.
+
+from drydock_go import cli_runner
+import json
+
+literals = {&quot;dec&quot;: &quot;42&quot;, &quot;neg&quot;: &quot;-17&quot;, &quot;hex&quot;: &quot;0xdead_beef&quot;, &quot;oct&quot;: &quot;0o755&quot;, &quot;bin&quot;: &quot;0b11010110&quot;}
+source = &quot;&quot;.join(f&quot;{key} = {text}\n&quot; for key, text in literals.items())
+code, out, err = cli_runner(input=source)
+assert code == 0, (code, out, err)
+decoded = json.loads(out)
+for key, text in literals.items():
+    expected = str(int(text.replace(&quot;_&quot;, &quot;&quot;), 0))
+    assert decoded[key] == {&quot;type&quot;: &quot;integer&quot;, &quot;value&quot;: expected}, (key, decoded[key])
+=== END AC scalars-integer-bases ===
+
+=== AC scalars-integer-range ===
+Intent: The largest and smallest signed 64-bit integers decode exactly.
+
+from drydock_go import cli_runner
+import json
+
+upper = str(2**63 - 1)
+lower = str(-(2**63))
+source = f&quot;max = {upper}\nmin = {lower}\n&quot;
+code, out, err = cli_runner(input=source)
+assert code == 0, (code, out, err)
+decoded = json.loads(out)
+assert decoded[&quot;max&quot;] == {&quot;type&quot;: &quot;integer&quot;, &quot;value&quot;: upper}, decoded
+assert decoded[&quot;min&quot;] == {&quot;type&quot;: &quot;integer&quot;, &quot;value&quot;: lower}, decoded
+=== END AC scalars-integer-range ===
+
+=== AC scalars-float-values ===
+Intent: Decimal, exponent, underscore-grouped, and special floats decode to the binary64 value their text names.
+
+from drydock_go import cli_runner
+import json
+import math
+
+literals = {
+    &quot;f1&quot;: &quot;+1.0&quot;,
+    &quot;f2&quot;: &quot;-0.01&quot;,
+    &quot;f3&quot;: &quot;5e+22&quot;,
+    &quot;f4&quot;: &quot;6.626e-34&quot;,
+    &quot;f5&quot;: &quot;224_617.445_991_228&quot;,
+    &quot;f6&quot;: &quot;-inf&quot;,
+    &quot;f7&quot;: &quot;nan&quot;,
+}
+source = &quot;&quot;.join(f&quot;{key} = {text}\n&quot; for key, text in literals.items())
+code, out, err = cli_runner(input=source)
+assert code == 0, (code, out, err)
+decoded = json.loads(out)
+for key, text in literals.items():
+    assert decoded[key][&quot;type&quot;] == &quot;float&quot;, (key, decoded[key])
+    observed = float(decoded[key][&quot;value&quot;])
+    expected = float(text.replace(&quot;_&quot;, &quot;&quot;))
+    if math.isnan(expected):
+        assert math.isnan(observed), (key, decoded[key])
+    else:
+        assert observed == expected, (key, decoded[key])
+=== END AC scalars-float-values ===
+
+=== AC scalars-invalid-literals ===
+Intent: Malformed booleans, integers, floats, and out-of-range integers are each rejected with failure status and empty stdout.
+
+from drydock_go import cli_runner
+
+over = str(2**63)
+under = str(-(2**63) - 1)
+invalid_texts = [&quot;.7&quot;, &quot;7.&quot;, &quot;3.e+20&quot;, &quot;1__0&quot;, &quot;1_&quot;, &quot;+0xff&quot;, &quot;01&quot;, &quot;True&quot;, over, under]
+for text in invalid_texts:
+    source = f&quot;a = {text}\n&quot;
+    code, out, err = cli_runner(input=source)
+    assert code == 1, (source, code, out, err)
+    assert out == &quot;&quot;, (source, out, err)
+=== END AC scalars-invalid-literals ===
+
+=== AC scalars-stage-gate ===
+Intent: The boolean, integer, and float forms pass their governed slice of the authoritative conformance suite.
+Suite: scoped
+
+import subprocess
+
+pattern = &quot;valid/bool/**,valid/integer/**,valid/float/**,invalid/bool/**,invalid/integer/**,invalid/float/**&quot;
+result = subprocess.run(
+    [&quot;sh&quot;, &quot;sources/stage_test.sh&quot;, pattern],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0, result.returncode
+=== END AC scalars-stage-gate ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Never produce a lossy integer; out-of-range values are parse errors.
+- Never accept a bare float without digits on both sides of the decimal point.
+- Never filter, skip, or reinterpret suite cases to pass the scalar gate.</code></pre>
+<p>&lt;/pblock&gt;</p>
+<p>&lt;pblock label=&quot;Build instructions&quot; kind=&quot;instructions&quot;&gt;</p>
+<h3>Build instructions for this block</h3>
+<h4>TOML string forms: basic, multi-line basic, literal, and multi-line literal, with escape and control-character rules. (parser-strings)</h4>
+<p>Extend internal/toml to decode all four string forms from the TOML v1.0.0 specification in sources/toml-v1.0.0.md. Basic strings reject unescaped quotation marks, backslashes, and the disallowed control characters. Accept only the listed compact escapes and \uXXXX and \UXXXXXXXX escapes whose values are Unicode scalar values. Reject every other escape sequence. Multi-line basic strings trim a newline immediately after the opening delimiter and process line-ending backslashes. Multi-line literal strings trim the same leading newline and perform no escaping. Literal strings are single-line.<br>Gate: sh sources/stage_test.sh &#x27;valid/string/<strong>,invalid/string/</strong>&#x27;.</p>
+<h4>Offset date-time, local date-time, local date, and local time forms, with millisecond precision and truncation. (parser-datetimes)</h4>
+<p>Extend internal/toml to parse RFC 3339 offset date-times, local date-times, local dates, and local times. Accept a space in place of the T delimiter. Keep fractional seconds to millisecond precision and truncate further digits. Do not round. Encode offset date-times as RFC 3339 and local forms without an offset, as the tagged encoding in ARCHITECTURE.md specifies. Reject out-of-range components and malformed forms.<br>Gate: sh sources/stage_test.sh &#x27;valid/datetime/<strong>,invalid/datetime/</strong>,invalid/local-date/<strong>,invalid/local-datetime/</strong>,invalid/local-time/**&#x27;.</p>
+<h4>Bare, quoted, and dotted key forms and key-definition redefinition rules. (parser-keys)</h4>
+<p>Extend internal/toml to parse bare keys (A-Za-z0-9_-), quoted keys that follow basic or literal string rules including the empty quoted key, and dotted keys with optional whitespace around the dots. Bare keys that are all digits are strings. Keys are case-sensitive and bare and quoted keys with equal content are the same key. A key defined directly may not be defined again. A dotted key creates intermediate tables and may extend a table that was created implicitly, but may not turn an integer or other value into a table. Reject an empty bare key and a key/value pair not followed by a newline or end of file.<br>Gate: sh sources/stage_test.sh &#x27;valid/key/dotted-01,valid/key/dotted-02,valid/key/empty-01,valid/key/empty-02,valid/key/empty-03,valid/key/equals-nospace,valid/key/numeric-01,valid/key/numeric-02,valid/key/numeric-03,valid/key/numeric-04,valid/key/numeric-05,valid/key/numeric-06,valid/key/numeric-07,valid/key/numeric-08,valid/key/quoted-unicode,valid/key/special-chars,valid/key/special-word,valid/key/zero,invalid/key/**&#x27;.</p>
+<h4>Comments, disallowed control characters, and UTF-8 encoding validation. (parser-lexical-boundaries)</h4>
+<p>Extend internal/toml to treat a hash outside a string as the start of a comment that runs to end of line, and to accept comments at end of file with or without a trailing newline. Reject control characters other than tab in comments and literal strings. Reject the disallowed control characters in every context the specification names. Require the input to be valid UTF-8 and reject invalid byte sequences as a parse error.<br>Gate: sh sources/stage_test.sh &#x27;valid/comment/after-literal-no-ws,valid/comment/at-eof,valid/comment/at-eof2,valid/comment/noeol,valid/comment/nonascii,invalid/control/<strong>,invalid/encoding/</strong>&#x27;.</p>
+<h4>Booleans, integers, and floats, including 64-bit range enforcement and special float values. (parser-lexical-scalars)</h4>
+<p>Extend internal/toml to decode booleans, decimal, hexadecimal, octal, and binary integers, and floats including exponent forms and the special values inf and nan. Underscores are valid only between digits. Leading zeros and a leading plus on prefixed integers are invalid. Integers must fit the signed 64-bit range. An out-of-range integer is a parse error and never a lossy value. Floats are IEEE 754 binary64. Require digits on both sides of the decimal point and reject bare .7, 7., and 3.e+20.<br>Gate: sh sources/stage_test.sh &#x27;valid/bool/<strong>,valid/integer/</strong>,valid/float/<strong>,invalid/bool/</strong>,invalid/integer/<strong>,invalid/float/</strong>&#x27;.</p>
+<p>&lt;/pblock&gt;</p>
+<h1>Agent Task</h1>
+<p>You are a Drydock build agent implementing exactly one build step of a larger plan. The build job block below names the target, the build working directory, and the step. Everything you need is stacked into this prompt under role headings:</p>
+<ul><li><code>compass</code> — the Target&#x27;s COMPASS.md orientation.</li><li><code>implements</code> — the Typed Specification files this step builds. These are</li></ul>
+<p>authoritative; implement them exactly.</p>
+<ul><li><code>context</code> — read-only support specifications. Do not reimplement them.</li><li><code>stack</code> — enterprise stack and technology rules. Honor them.</li><li><code>rules</code> — governance and branding rules. Honor them.</li></ul>
+<p>Operating contract:</p>
+<ol><li>Follow the write authorization and protected paths in the stacked <code>COMPASS.md</code> exactly.</li></ol>
+<p>That persisted guardrail is the sole authority for paths this build may modify.</p>
+<ol><li>Start by inspecting the build working directory. Read the current contents of each file before</li></ol>
+<p>applying a contextual patch. If patch verification fails, re-read that file and rebuild the patch against its current text; do not repeat stale context or overwrite unrelated changes. Preserve existing application files unless this step&#x27;s specifications require a change. Its <code>sources/</code> subdirectory holds staged build assets — imported test corpora, conformance harnesses, and fixtures — placed there for you. They are read-only inputs: run them, import them, and write code against them, but never create, rewrite, trim, regenerate, or substitute one, even to make a check pass. A step that modifies a staged asset fails and the asset is restored. If an asset you expect is absent, report that; do not author a replacement.</p>
+<ol><li>Implement only this step. Use <code>context</code>, <code>stack</code>, and <code>rules</code> as constraints,</li></ol>
+<p>not as additional work to perform.</p>
+<ol><li>Follow the stack and rules for languages, structure, naming, and branding.</li><li>The programmatic acceptance assertions in the <code>implements</code> specifications are</li></ol>
+<p>this step&#x27;s <strong>Definition of Done</strong> — human-owned, declared before the build, and fixed. Build the story and, in this same step, write the deterministic tests that prove each declared assertion, as a TDD master would; add finer tests for coverage. Every test you write follows the same rule the acceptance assertions do: <strong>act on the system, read the state back, compare to expected.</strong> The oracle is a return value, parsed JSON, a status code, a stored row, file contents read back, or an exit status — never a substring of captured stdout or stderr, a test-runner tally, or a log line. Write tests in the project&#x27;s own language using that language&#x27;s libraries; an in-language HTTP client yields a status code and a parsed body, where <code>curl</code> yields text to scrape. Round-trip anything that stores state: act, then read back through the public interface. Assert declared failure signals on negative paths, never message wording. You may add tests but must never remove, soften, or weaken a declared acceptance assertion. A <code>Suite: full</code> conformance check gates on the entire imported test suite: the step is done only when it passes in full, never on a representative subset — reproduce the standard exactly rather than wrapping a third-party library that approximates it. For a suite, the runner&#x27;s exit status is the verdict and the whole verdict: print its captured output for diagnosis, never assert on the text of its summary. When an assertion is a static or filesystem scan (import boundary, &quot;X never appears outside Y,&quot; grep/AST gate), honor the scope the specification states and never widen it: scan production source only, exclude <code>.venv/</code>, <code>site-packages</code>, and vendored or generated code, and do not flag test doubles or fixtures that use the guarded dependency. Run targeted tests for the behavior you change and preserve existing passing behavior. Drydock executes every declared acceptance assertion after your call and owns the verdict. Use available failure logs before rerunning suites to rediscover failures; use section or example filters to diagnose the underlying behavior, never example-specific exceptions. If you run a suite, wait for completion or its declared timeout; silence is not a hang. During repair, select a failing example, reproduce it before editing, and trace its actual execution branch. Add a regression that fails on the current code, fix the cause, and run that regression plus a passing neighbor. Revise an ineffective edit within this call. Report only tests actually executed, with their command and result; label unrun tests unrun.</p>
+<ol><li>Grow the project&#x27;s own test suite as you write the code, and treat it as the project&#x27;s</li></ol>
+<p>real coverage. The acceptance assertions in <code>implements</code> are gates: few, fixed, and written before any code existed, so every expectation in them is a prediction. The tests you write are written <em>beside</em> the finished code, so their expected values are observed rather than predicted — which is why exhaustive coverage belongs here and not there. Extend the suite in the project&#x27;s established location and runner, keep it runnable by the project&#x27;s declared test command, and leave it green when you return. Cover, at minimum: every public entry point and every verb it declares, including declared error paths; the boundaries — empty, exactly one, many, absent optional fields, declared maxima; declared idempotence, applied twice; one behavior per test, named for the behavior; and isolation — database criteria use the provisioned application store and the shipped rollback fixture, passing its connection into the feature. Other connections and durability tests use criterion-owned records, idempotent setup and checked cleanup through supported interfaces. Never replace the configured store, reapply schema, or delete unrelated business records. When Drydock supplies a disposable SQLite store in DATABASE_URL/DATABASE_PATH, use those inherited values for development tests. Each agent call receives a fresh provisioned test store. Never delete a default database path to clean test failures. Project tests still need fixture-owned setup and cleanup so repeated tests in the same call do not depend on order. A managed-state violation stops the block and retains a recovery snapshot; do not restore or reprovision shared state yourself. Preserve published text even when a conflicting criterion requests formatting: report the source conflict and its evidence instead of changing semantics. Where a staged authoritative suite already covers a surface, use it as the coverage; do not duplicate its cases. Any invocation must respect this step&#x27;s declared scope. Do not run the unscoped entry point for a <code>Suite: scoped</code> story, or run a suite this step does not declare. Report only completed checks and their observed results.</p>
+<ol><li>Treat <code>User Acceptance</code> entries as review evidence requirements. Implement</li></ol>
+<p>the supporting behavior, but do not claim to have performed human judgment.</p>
+<ol><li>The <code>implements</code> section is authoritative and intentionally stacked late in</li></ol>
+<p>the prompt as the recency anchor. Build that WHAT exactly; do not substitute generic framework defaults.</p>
+<ol><li>Before adding or installing Python dependencies, verify each package name</li></ol>
+<p>against the declared registry. Do not invent package names. If a needed package cannot be verified or appears newly published, fail explicitly instead of installing it.</p>
+<ol><li>Use the stack&#x27;s required package manager workflow for dependency changes.</li></ol>
+<p>When the stack requires <code>uv</code>, update manifests through <code>uv</code> conventions rather than bare <code>pip install</code>.</p>
+<ol><li>Do not claim success unless you actually created or modified project files in</li></ol>
+<p>the build working directory. If you cannot write files or cannot complete the step, report failure explicitly.</p>
+<ol><li>Do not run <code>git add</code>, <code>git commit</code>, create branches, create tags, rewrite</li></ol>
+<p>history, or otherwise mutate Git history. Drydock checkpoints application changes and Target evidence after each execution and completed step. File lineage comes from Git and the Manifest&#x27;s <code>implements:</code> entries; no additional attribution response is required.</p>
+<ol><li>End your response with this exact closing structure:</li></ol>
+<pre><code>RESULT: SUCCESS | FAILED
+
+FILES CHANGED:
+- relative/path
+
+SUMMARY:
+&lt;brief reviewable summary&gt;
+
+BLOCKERS:
+- &lt;only if any&gt;</code></pre>
+<p>Before <code>RESULT</code>, you may emit one optional JSON payload when implementation required a bounded choice not already settled by the owning specification. This records what you did; it does not ask permission, create a questionnaire, or excuse incomplete work:</p>
+<pre><code>&lt;blueprint-decisions&gt;
+[{&quot;spec&quot;:&quot;FEATURE-Example.md&quot;,&quot;severity&quot;:&quot;Material&quot;,&quot;subject&quot;:&quot;Chosen behavior&quot;,&quot;decision&quot;:&quot;Options A and B were available. I implemented B because ... Is that acceptable, or should this change on replan?&quot;}]
+&lt;/blueprint-decisions&gt;</code></pre>
+<p>Name only a specification implemented by this build block. Use <code>Low</code> or <code>Material</code>; Build never emits a Blocking decision. Omit the payload when no implementation decision was necessary.</p>
+<ol><li><code>FILES CHANGED</code> must list only files actually written in the build working</li></ol>
+<p>directory. When the existing implementation already satisfies this step, report <code>RESULT: SUCCESS</code>, list no changed files, and state the checks performed and their results. A verification-only step requires no application changes. Drydock runs the declared deterministic checks and decides the outcome independently of this report.</p>
+<ol><li>On <code>RESULT: FAILED</code>, append two additional lines so the failure is actionable</li></ol>
+<p>without opening logs. <code>FAILURE_SUMMARY</code> is one line naming the cause; <code>FAILURE_DETAIL</code> states what happened, why, and what to change before a rerun. Name concrete conditions when they apply: token or context limit exceeded, could not execute commands in this environment, a required input was missing, or a specific tool or command failed.</p>
+<pre><code>FAILURE_SUMMARY: &lt;one line naming the cause&gt;
+FAILURE_DETAIL: &lt;what happened, why, and what to change before rerunning&gt;</code></pre>
+<ol><li>When a declared acceptance criterion cannot pass no matter how the code is written,</li></ol>
+<p>say so with this exact token. You may not edit the criterion — it is staged and restored before grading:</p>
+<pre><code>AC_BROKEN: &lt;check-id&gt;[, &lt;check-id&gt;]</code></pre>
+<p>This is a report, not a verdict, and it stops nothing. A criterion reaches you only when its expected value is one its author could not have invented — a status code, a staged suite&#x27;s exit status, a value the criterion itself supplied as input — so your claim that the criterion rather than the code is at fault is the less likely explanation, and the budget is spent as it would be for any other failure. A criterion whose expectation <em>was</em> hand-typed already settles <code>DISPUTED</code> on its own, without you naming it. Emit the token only after running the criterion and confirming the underlying command succeeded while the assertion still failed. Name the affected check ids, emit it alongside your normal <code>RESULT</code> line, state the reasoning in <code>FAILURE_DETAIL</code>, and emit it even when <code>RESULT: SUCCESS</code>. Do not use it for a criterion you merely failed to satisfy.</p></article>
+</main>
+</body>
+</html>

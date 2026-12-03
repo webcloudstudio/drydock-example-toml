@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/toml/COMPASS.md</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/toml/COMPASS.md</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../workspace/targets/toml/COMPASS.md">Raw file</a></div></header>
+<article class="doc"><h1>COMPASS: TOML</h1>
+<h2>Compass</h2>
+<p>This product is a TOML v1.0.0 decoder written in Go. It reads a TOML document from stdin and writes its tagged JSON encoding to stdout. Its correctness is judged entirely by the upstream toml-test conformance suite, run through <code>sh sources/full_test.sh</code>. Rejecting invalid input is scored as heavily as accepting valid input, so the parser must be strict and must not be merely permissive.</p>
+<h2>Constraints</h2>
+<ul><li>Go module that uses the standard library only. <code>go.mod</code> declares no <code>require</code> directives.</li><li>Command entry point at <code>./cmd/toml-decoder</code>. Parser lives in <code>internal/toml</code>.</li><li>Stdin in, tagged JSON out on stdout with exit 0. Invalid input writes a diagnostic to stderr and exits non-zero.</li><li>Takes no arguments, reads no configuration files, and has no side effects.</li><li>The harness is installed once with network access. No network access at test time after that.</li><li><code>sources/full_test.sh</code>, <code>sources/run_conformance.sh</code>, and <code>sources/setup_harness.sh</code> are hash-verified and read-only.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Never import a third-party TOML module or any third-party module.</li><li>Never modify <code>sources/full_test.sh</code>, <code>sources/run_conformance.sh</code>, or <code>sources/setup_harness.sh</code>. Change the decoder, not the entry point.</li><li>Never filter, skip, or reinterpret suite cases.</li><li>Never write non-JSON to stdout for invalid input.</li><li>Reject invalid TOML as strictly as valid TOML is accepted.</li><li>Never assert a suite case count or the text of the summary line.</li></ul>
+<p>&lt;!-- drydock:build-write-guardrail:start --&gt;</p>
+<h2>Build Write Guardrail</h2>
+<ul><li>Authorized build directory: <code>/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/build/toml</code></li><li>Authorized Target directory: <code>/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/workspace/targets/toml</code></li><li>Build agents have permission to create, modify, and remove files required by the active build block inside these authorized directories.</li><li>No path outside these authorized directories may be modified.</li><li>Protected Drydock artifacts:<ul><li><code>/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/workspace/targets/toml/blueprint/</code></li><li><code>/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/workspace/targets/toml/MANIFEST.md</code></li><li><code>/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/workspace/targets/toml/COMPASS.md</code></li><li><code>/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/workspace/targets/toml/QuarterDeck/</code></li><li><code>/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/workspace/targets/toml/evidence/</code></li></ul></li></ul>
+<p>&lt;!-- drydock:build-write-guardrail:end --&gt;</p></article>
+</main>
+</body>
+</html>

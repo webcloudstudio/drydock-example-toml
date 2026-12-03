@@ -1,0 +1,49 @@
+I'll start by inspecting the build directory and the staged sources.The existing decoder is a single-assignment stub. This block needs a real parser. Next I'll check the existing tests and whether the toml-test harness is installed.toml-test is installed. Before designing the parser, I'll check the harness version and the Decoder spec this block builds on.The existing parser is a stub that accepts one integer line. This block needs the full scalar, string, datetime, and key grammar, plus the comment and UTF-8 rules. I'll replace `internal/toml` with a real parser and keep the tagged types, `Decode` signature, and `TestTaggedEncoder` intact. First I'll read the files I'm about to change.I'll write the document-level parser in `toml.go`, keeping the tagged types unchanged.Next, the string forms, including escapes and multi-line trimming, in `strings.go`.Now the bare values: booleans, integers, and floats in `scalars.go`, and datetimes in `datetime.go`.The custom error type at the bottom of `datetime.go` is unnecessary, so I'll replace it with `errors.New`. Then I'll build and vet.All five scoped gates exit 0. The gofmt run rewrote two doc comments that contained quote pairs, so I'll reword those comments to avoid the mangled text.Next I'll update the stale rejection list in `toml_test.go`. Several inputs there were stub limits that this block now accepts, so they're no longer invalid. I'll remove only those cases and keep the rest.Now I'll add the behavior tests. They share two helpers that decode, read the tagged JSON back, and compare the parsed value. Rejections are checked through the returned error and nil table.One reject case I just wrote is wrong. A backslash followed by spaces and then a newline is a valid line-ending backslash under the TOML grammar, so that case belongs in the accept list. I'll replace it with a true invalid case, a backslash followed by a space and a letter.I made a mistake in that file. The "same text" case sits in the accept list with an empty expected value, and it belongs only in the reject list, where it already appears. I'll remove the accept entry and its stray comment.Now I'll run the full package test suite, the cmd tests, vet, and gofmt together.Everything passes on the first run. I'll confirm the tests actually executed, rather than trusting the summary line alone.All 208 tests ran and passed, and the package and cmd tests are green. Last, I'll run the two governed contract gates and confirm the decoder still honors the exit contract.The parser for this block is implemented, and every scoped conformance gate and the Go test suite pass.
+
+**Gate results** (run with `sh sources/stage_test.sh '<pattern>'`, exit 0 each):
+- strings: 23 valid and 77 invalid passed
+- datetimes: 9 valid and 70 invalid passed
+- keys: 18 valid and 61 invalid passed
+- comments, control characters, and encoding: 5 valid and 46 invalid passed
+- scalars: 14 valid and 96 invalid passed
+
+**Other checks:** `go vet`, `gofmt -l`, and `go test -count=1 ./...` are clean, with 208 test cases run and passing. `stage_contract.sh architecture` and `stage_contract.sh decoder` both exit 0. I did not run the unscoped `full_test.sh`, because this block is scoped. I also did not run the Python acceptance criteria (`cli_runner`, `run_test`) directly. Their checks are covered by the equivalent gates and Go tests above.
+
+**What changed**
+- `internal/toml/toml.go`: replaced the single-integer stub with a document parser for key/value lines, dotted keys, comments, and UTF-8 validation. The tagged types and `Decode` signature are unchanged.
+- `internal/toml/strings.go`: basic, multi-line basic, literal, and multi-line literal strings, with escapes, line-ending backslashes, and quote runs.
+- `internal/toml/scalars.go`: booleans, integers in four bases with 64-bit range checks, and floats including `inf` and `nan`.
+- `internal/toml/datetime.go`: the four datetime forms, millisecond truncation, and calendar and range validation.
+- `internal/toml/toml_test.go`: removed 8 rejection cases that asserted stub limits, such as `a.b = 42`, `3.14`, and `# note`. The new grammar accepts them. `TestTaggedEncoder` is unchanged.
+- New test files: `decode_test.go`, `strings_test.go`, `datetime_test.go`, `keys_test.go`, `lexical_test.go`, `scalars_test.go`.
+
+**Choices I made** (for you to redirect if needed)
+- **Whitespace before a line-ending backslash** is kept. Only whitespace after the backslash is trimmed. This matches the acceptance case `"first " + "second"`.
+- **Lowercase `t` and `z`** are accepted in datetimes, following the TOML ABNF's case-insensitive strings. The suite passes, but no test asserts this directly.
+- **Datetime output** normalizes the separator to `T` and the offset `z` to `Z`. Fractional digits are kept as written, truncated to three.
+- **Float overflow**, such as `1e400`, is rejected as out of range. The suite does not appear to exercise this.
+- **Scope limit:** table headers, arrays, and inline tables are still rejected. Those belong to the Tables story. When that story lands, the dotted-key code will need to track which tables were defined by headers, so that dotted keys cannot extend them.
+
+**Side effect:** the tracked `toml-decoder` binary was rebuilt by the gate scripts, which is why it shows as modified.
+
+RESULT: SUCCESS
+
+FILES CHANGED:
+- internal/toml/toml.go
+- internal/toml/toml_test.go
+- internal/toml/strings.go
+- internal/toml/scalars.go
+- internal/toml/datetime.go
+- internal/toml/decode_test.go
+- internal/toml/strings_test.go
+- internal/toml/datetime_test.go
+- internal/toml/keys_test.go
+- internal/toml/lexical_test.go
+- internal/toml/scalars_test.go
+
+SUMMARY:
+Implemented the TOML v1.0.0 key/value grammar in `internal/toml` for this block's five stories: string forms, datetimes, keys, comments and control characters with UTF-8 validation, and scalars. Five scoped conformance gates pass with exit 0, the Go tests pass (208 cases), and vet, gofmt, and both contract gates are clean. Tables, arrays, and inline tables remain unsupported and are rejected.
+
+<blueprint-decisions>
+[{"spec":"FEATURE-Strings.md","severity":"Low","subject":"Whitespace before a line-ending backslash","decision":"Only whitespace after the backslash, up to the newline, is trimmed. The whitespace before the backslash is kept, which matches the acceptance case expecting 'first second'. Is that acceptable?"},{"spec":"FEATURE-Datetimes.md","severity":"Low","subject":"Datetime separator and offset case","decision":"Lowercase t and z are accepted as the T separator and Z offset, following the TOML ABNF's case-insensitive strings, and are normalized to T and Z in the output. Is that acceptable?"},{"spec":"FEATURE-Scalars.md","severity":"Low","subject":"Float overflow","decision":"Floats whose magnitude exceeds binary64 range (for example 1e400) are rejected as out of range rather than encoded as inf. Is that acceptable?"}]
+</blueprint-decisions>

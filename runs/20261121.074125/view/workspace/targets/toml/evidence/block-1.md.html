@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/toml/evidence/block-1.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/toml/evidence/block-1.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/toml/evidence/block-1.md">Raw file</a></div></header>
+<article class="doc"><h1>Evidence: Block 1 · Foundational (block-1)</h1>
+<ul><li>block type: block</li><li>date: 2026-11-21</li><li>resulting state: closed/verified</li><li>story points (combined assembled cost): 13139</li><li>execution id: 20261121.074907.349Z-38630cfe</li></ul>
+<h2>Stories built</h2>
+<ul><li>Compilable standard-library-only Go module and decoder command boundary. (architecture) [story]</li></ul>
+<h2>Stacked context</h2>
+<ul><li>implements: go.md (SP 7745)</li><li>compass: COMPASS.md (SP 970)</li><li>implements: ARCHITECTURE.md (SP 1462)</li><li>stack: common.md (SP 2776)</li></ul>
+<h2>Build directory changes</h2>
+<ul><li>cmd/toml-decoder/main.go</li><li>cmd/toml-decoder/main_test.go</li><li>go.mod</li><li>internal/toml/toml.go</li></ul>
+<h2>Pre-build acceptance observation</h2>
+<ul><li>UNVERIFIED: 28163826-ab1b-5b13-b94d-215ef8cea699 (ARCHITECTURE.md)</li></ul>
+<p>intent: The root module file declares no third-party requirement and names a Go toolchain of 1.22 or newer. return code: 1 error: unverified acceptance: the assertion raised FileNotFoundError ([Errno 2] No such file or directory: &#x27;go.mod&#x27;) in its own frame, before reaching the code under test. This is a fault in the acceptance kit or its environment, not a defect in the build. stderr: Traceback (most recent call last): File &quot;28163826-ab1b-5b13-b94d-215ef8cea699.py&quot;, line 3, in &lt;module&gt; with open(&quot;go.mod&quot;, encoding=&quot;utf-8&quot;) as stream: ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^<br>FileNotFoundError: [Errno 2] No such file or directory: &#x27;go.mod&#x27;</p>
+<ul><li>RED: cac4a952-1874-578e-9ec3-eb5f5c9c8c9a (ARCHITECTURE.md)</li></ul>
+<p>intent: The command package and the parser package both compile from this module. return code: 1 stdout: ./cmd/toml-decoder  go: cannot find main module, but found .git/config in /home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/build/.drydock-candidates/da6cd5fc-a4b9-484b-83ed-b3064da473a5/68f0e772-e47a-4935-91a7-79d80b3da850/application to create a module there, run: go mod init stderr: --- drydock: values at failure --- package = &#x27;./cmd/toml-decoder&#x27; build = CompletedProcess(args=[&#x27;go&#x27;, &#x27;build&#x27;, &#x27;-o&#x27;, &#x27;/dev/null&#x27;, &#x27;./cmd/toml-decoder&#x27;], returncode=1, stdout=&#x27;&#x27;, stderr=&#x27;go: cannot find main module, but found .git/config in /home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/build/.drydock-candidates/da6cd5fc-a4b9-484b-83ed-b3064da473a5/68f0e772-e47a-4935-91a7-79d80b3da850/application\n\tto create a module there, run:\n\tgo mod init\n&#x27;) --- drydock: end values --- Traceback (most recent call last): File &quot;cac4a952-1874-578e-9ec3-eb5f5c9c8c9a.py&quot;, line 10, in &lt;module&gt; assert build.returncode == 0, (package, build.returncode) ^^^^^^^^^^^^^^^^^^^^^<br>AssertionError: (&#x27;./cmd/toml-decoder&#x27;, 1)</p>
+<ul><li>RED: 05040ad3-78d5-5412-b43b-b5ecef9cb854 (ARCHITECTURE.md)</li></ul>
+<p>intent: The governed architecture gate passes for this module. return code: 1 stderr: --- drydock: values at failure --- result = CompletedProcess(args=[&#x27;sh&#x27;, &#x27;sources/stage_contract.sh&#x27;, &#x27;architecture&#x27;], returncode=1, stdout=&#x27;&#x27;, stderr=&#x27;&#x27;) --- drydock: end values --- Traceback (most recent call last): File &quot;05040ad3-78d5-5412-b43b-b5ecef9cb854.py&quot;, line 9, in &lt;module&gt; assert result.returncode == 0, result.returncode ^^^^^^^^^^^^^^^^^^^^^^<br>AssertionError: 1</p>
+<h2>Post-build programmatic acceptance</h2>
+<ul><li>PASS: 28163826-ab1b-5b13-b94d-215ef8cea699 (ARCHITECTURE.md)</li></ul>
+<p>intent: The root module file declares no third-party requirement and names a Go toolchain of 1.22 or newer. target interpreter: /home/barlo/.local/share/uv/tools/drydock-sdd/bin/python3 provisioning: not required return code: 0</p>
+<ul><li>PASS: cac4a952-1874-578e-9ec3-eb5f5c9c8c9a (ARCHITECTURE.md)</li></ul>
+<p>intent: The command package and the parser package both compile from this module. target interpreter: /home/barlo/.local/share/uv/tools/drydock-sdd/bin/python3 provisioning: not required return code: 0 stdout: ./cmd/toml-decoder ./internal/toml</p>
+<ul><li>PASS: 05040ad3-78d5-5412-b43b-b5ecef9cb854 (ARCHITECTURE.md)</li></ul>
+<p>intent: The governed architecture gate passes for this module. target interpreter: /home/barlo/.local/share/uv/tools/drydock-sdd/bin/python3 provisioning: not required return code: 0</p>
+<h2>Build summary</h2>
+<p>The build directory has only the staged <code>sources/</code> and an empty git repo. Go 1.24.6 meets the 1.22 floor. I&#x27;ll create the module, the command, and the parser package.Now a test beside the command, asserting the read-back contract (exit status and empty stdout on failure), then the gates.Everything passes. The gate leaves a <code>toml-decoder</code> binary in the root, which is a build artifact, so I&#x27;ll remove it and confirm the tree is clean.RESULT: SUCCESS</p>
+<p>FILES CHANGED:</p>
+<ul><li>go.mod</li><li>cmd/toml-decoder/main.go</li><li>cmd/toml-decoder/main_test.go</li><li>internal/toml/toml.go</li></ul>
+<p>SUMMARY:</p>
+<ul><li><code>go.mod</code> declares module <code>github.com/owner/toml-decoder</code> with <code>go 1.22</code> and no <code>require</code> directive. The toolchain is go1.24.6, which meets the floor.</li><li><code>cmd/toml-decoder/main.go</code> is <code>package main</code>. It imports only the standard library and the module&#x27;s own <code>internal/toml</code>. Its <code>run(stdin, stdout, stderr) int</code> returns 1 with a stderr diagnostic and nothing on stdout when decoding fails.</li><li><code>internal/toml/toml.go</code> exposes <code>Decode(io.Reader) (Table, error)</code>, <code>Table</code>, and <code>ErrNotImplemented</code>. It is a stub that always fails, because the parser belongs to a later block.</li><li><code>cmd/toml-decoder/main_test.go</code> checks the failure contract: exit code 1, empty stdout, and non-empty stderr. It reads the values back rather than matching message text.</li></ul>
+<p>Checks run, all in the build directory:</p>
+<ul><li><code>gofmt -l .</code>: no output.</li><li><code>go vet ./...</code>: clean.</li><li><code>go build ./...</code>: clean.</li><li><code>go test -race -cover ./...</code>: <code>cmd/toml-decoder</code> passes (60.0% coverage). <code>internal/toml</code> has no tests yet and reports 0.0%.</li><li><code>sh sources/stage_contract.sh architecture</code>: exit 0.</li><li><code>go mod verify</code>: all modules verified.</li><li><code>sources/</code> is unchanged.</li></ul>
+<p>Notes:</p>
+<ul><li>The architecture gate writes a <code>toml-decoder</code> binary into the module root. I deleted it afterward, so the tree holds only the source files.</li><li>I did not write <code>ARCHITECTURE.md</code> into the build directory. The blueprint copy at <code>workspace/targets/toml/blueprint/ARCHITECTURE.md</code> is a protected Drydock artifact, and it already records the module layout, the package boundary, and the 1.22 floor. The build step&#x27;s instruction to record these there is therefore not carried out in this directory.</li><li>The <code>decoder</code> stage gate is not expected to pass yet. The stub makes every input fail, so valid TOML is rejected. That belongs to a later block.</li><li>I made no git commits.</li></ul></article>
+</main>
+</body>
+</html>

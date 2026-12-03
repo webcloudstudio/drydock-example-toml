@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/toml/evidence/score-release.json</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/toml/evidence/score-release.json</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/toml/evidence/score-release.json">Raw file</a></div></header>
+<article class="doc"><pre>{
+  &quot;schema_version&quot;: 5,
+  &quot;recorded_at&quot;: &quot;2026-11-21T08:01:59+00:00&quot;,
+  &quot;target&quot;: &quot;toml&quot;,
+  &quot;verdict&quot;: &quot;PASSED&quot;,
+  &quot;verdict_line&quot;: &quot;toml: PASSED \u2014 1 of 1&quot;,
+  &quot;statement&quot;: &quot;toml: PASSED \u2014 1 of 1\n\n  st-001  MET       governed_gate full: argv [sh, sources/full_test.sh], return_code 0, outcome PASS, timed_out false; stdout: valid tests 205 passed, 0 failed; invalid tests 474 passed, 0 failed; encoder tests not run (no encoder command given), which the criterion does not require\n  reported: Build directory has uncommitted changes&quot;,
+  &quot;complete&quot;: true,
+  &quot;governed_gate&quot;: {
+    &quot;name&quot;: &quot;full&quot;,
+    &quot;outcome&quot;: &quot;PASS&quot;,
+    &quot;argv&quot;: [
+      &quot;sh&quot;,
+      &quot;sources/full_test.sh&quot;
+    ],
+    &quot;return_code&quot;: 0,
+    &quot;duration_ms&quot;: 303,
+    &quot;detail&quot;: &quot;&quot;,
+    &quot;timed_out&quot;: false,
+    &quot;build_identity&quot;: &quot;c5327522712cdb87&quot;,
+    &quot;stdout&quot;: &quot;toml-test v2.2.0 [/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/build/toml/toml-decoder] [no encoder]\n  valid tests: 205 passed,  0 failed\nencoder tests: no encoder command given\ninvalid tests: 474 passed,  0 failed\n&quot;,
+    &quot;stderr&quot;: &quot;harness: /home/barlo/.local/bin/toml-test toml-test v2.2.0; go1.24.6 linux/amd64; race=false; cgo=true\n&quot;
+  },
+  &quot;criteria&quot;: [
+    {
+      &quot;criterion_id&quot;: &quot;st-001&quot;,
+      &quot;verdict&quot;: &quot;MET&quot;,
+      &quot;rationale&quot;: &quot;The governed gate `sh sources/full_test.sh` exited 0 against this tree (outcome PASS): toml-test v2.2.0 reported 205 valid tests passed, 0 failed, and 474 invalid tests passed, 0 failed.&quot;,
+      &quot;evidence&quot;: [
+        &quot;governed_gate full: argv [sh, sources/full_test.sh], return_code 0, outcome PASS, timed_out false&quot;,
+        &quot;stdout: valid tests 205 passed, 0 failed; invalid tests 474 passed, 0 failed&quot;,
+        &quot;encoder tests not run (no encoder command given), which the criterion does not require&quot;
+      ]
+    }
+  ],
+  &quot;guardrail_ids&quot;: [],
+  &quot;observations&quot;: [],
+  &quot;blockers&quot;: [],
+  &quot;attestations&quot;: [],
+  &quot;kit_faults&quot;: [],
+  &quot;warnings&quot;: [
+    &quot;Build directory has uncommitted changes&quot;
+  ],
+  &quot;improvements&quot;: [
+    &quot;Commit the uncommitted changes in the build directory (reported as dirty, with the toml-decoder entry modified) so the graded artifact matches a recorded commit and the verdict is reproducible from identity alone.&quot;,
+    &quot;Add observable criteria beyond the single exit-status gate, such as the decoder rejecting malformed TOML with a non-zero exit, or decoding a sample document to JSON with expected values. The current criterion is satisfied by any binary that passes the external suite and says nothing about behavior the suite does not cover.&quot;,
+    &quot;If encoding is in scope, supply an encoder command so the encoder tests run; the gate currently reports &#x27;no encoder&#x27; and that part of the conformance surface is unexercised.&quot;
+  ],
+  &quot;identities&quot;: {
+    &quot;code&quot;: &quot;ad74c2e4cfe3f2ad21570d16ab8403164e991d8c&quot;,
+    &quot;sea_trials&quot;: &quot;30b259abc2d3688f5186ceaae44c6fcba1c044dc48d139e573917222ba90b90a&quot;,
+    &quot;blueprint&quot;: {
+      &quot;ARCHITECTURE.md&quot;: &quot;5fce66f1475d50403362217c68be699a7d2f375870361288a2908f239c92d0a8&quot;,
+      &quot;ARCHITECTURE_compact.md&quot;: &quot;1108662faec499bafb228bb8516e0698a9c75ed8fa8e2d579b80b647d66783e0&quot;,
+      &quot;FEATURE-Boundaries.md&quot;: &quot;07bf6c91956c72b29379aa9b7bb14bb57eca30ab577aefa8175c47ab0fad73cc&quot;,
+      &quot;FEATURE-Conformance.md&quot;: &quot;5696766ed6945fb7bfef044d5e9d6c9a82b9b3093994bd2f59649ec81e3956c6&quot;,
+      &quot;FEATURE-Containers.md&quot;: &quot;955b4f09933dec3eaa0aea69bc29179ddeed71fac91493260720fb4a9886567e&quot;,
+      &quot;FEATURE-Datetimes.md&quot;: &quot;1c02c5fe6951a653d4fb82efd27850a02ccb259f3a6900642ad60fd5b0a3dcb9&quot;,
+      &quot;FEATURE-Decoder.md&quot;: &quot;6513b99b00f1d83897effa39c3de3827b7a447211f9fe943c61ba4bc912aab2a&quot;,
+      &quot;FEATURE-Keys.md&quot;: &quot;b1e3d88957dcc769dfcd393e64785c0ff1eab7f320318db8ff497337da689f6c&quot;,
+      &quot;FEATURE-Scalars.md&quot;: &quot;8142a56f1d960871ff1c58e30d4b61abe6121c62e9180e9890f96e0662d66b24&quot;,
+      &quot;FEATURE-Strings.md&quot;: &quot;b944e66296f248bd8e97f65a1d7d85c9bde698d9d778df9345fab60951c1a526&quot;,
+      &quot;FEATURE-Tables.md&quot;: &quot;674fa70bd9961b2cbff7e69c276c19543b518fa4e02342b695729d87714ac3ab&quot;
+    }
+  },
+  &quot;execution_id&quot;: &quot;20261121.080153.986Z-59b4deba&quot;
+}
+</pre></article>
+</main>
+</body>
+</html>

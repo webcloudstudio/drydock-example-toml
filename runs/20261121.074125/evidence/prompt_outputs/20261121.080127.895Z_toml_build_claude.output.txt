@@ -1,0 +1,20 @@
+The conformance story is a verification step: I need to run the full suite, not change code. First I'll check whether the harness is installed and the Go test suite is green.The harness is installed, and vet, gofmt, and unit tests are clean. Now the full unfiltered suite, using the scoring entry point as-is.Full unfiltered conformance suite passes. No code changes were needed.
+
+Checks run in this directory:
+- `CGO_ENABLED=0 sh sources/full_test.sh`: exit 0. Harness is toml-test v2.2.0. Valid: 205 passed, 0 failed. Invalid: 474 passed, 0 failed. The encoder section was skipped by the harness because no encoder was supplied, as the suite is configured.
+- `go vet ./...`: clean.
+- `gofmt -l .`: no output.
+- `go test ./...`: both packages pass.
+
+The entry point rebuilds `toml-decoder` in the application directory. That binary was already shown as modified in git before I started, so the rebuild is the only write.
+
+RESULT: SUCCESS
+
+FILES CHANGED:
+- toml-decoder (rebuilt by `sources/full_test.sh`; no source changes)
+
+SUMMARY:
+The assembled `./cmd/toml-decoder` passes the complete, unfiltered toml-test v2.2.0 conformance suite via the scoring entry point `sh sources/full_test.sh`, which exits 0. I did not modify any staged sources, filter or skip any cases, or assert any case count or summary text. Static checks (`go vet`, `gofmt -l`) and `go test ./...` also pass.
+
+BLOCKERS:
+- None.

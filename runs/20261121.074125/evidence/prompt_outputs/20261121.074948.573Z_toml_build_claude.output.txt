@@ -1,0 +1,47 @@
+I'll start by inspecting the build directory and the staged sources.The directory already has a command and a parser from earlier work. Let me read them before changing anything.The current state is a stub: `Decode` always returns `ErrNotImplemented`, and `main` never writes output. The existing `main_test.go` asserts the stub's failure and will need rewriting. Let me check what tools the gate needs before I write code.Python and gcc are available, so the gate and `-race` can both run. I'll write the parser first. It is scoped to what the spec requires: an empty document, one bare-key decimal integer, and the tagged encoder types.Next, the parser tests. `TestTaggedEncoder` is the test the acceptance assertion names, so it must exist under that exact name.Now the command. `main` reads all of stdin, decodes, and writes the encoded result only on success. I'm also rejecting arguments, since the spec says the command takes none.Now I'll run the verification commands: gofmt, vet, build, the race-enabled tests, and the declared decoder gate.Everything passes. Let me confirm the final file list before I write the summary.The decoder command now reads stdin, emits tagged JSON on success, and on failure writes a diagnostic to stderr with empty stdout and exit 1. The declared decoder and architecture gates both exit 0.
+
+<reusable-compact filename="ARCHITECTURE.md">
+Module: github.com/owner/toml-decoder; go 1.22; no require directive; stdlib only.
+Packages: cmd/toml-decoder (stdin, stdout, stderr, exit status); internal/toml (syntax, typing, tagged JSON via json.Marshaler). internal/toml is not importable outside the module.
+Exit contract: success exits 0; invalid input, read failure, or encode failure writes a diagnostic to stderr, nothing to stdout, and exits 1.
+Gates: sources/stage_contract.sh architecture; sources/stage_contract.sh decoder.
+</reusable-compact>
+
+**Changes**
+- `internal/toml/toml.go`: `Decode(string) (Table, error)` accepts only an empty or whitespace-only document (returns `{}`) and a single bare-key decimal integer line. Everything else is an error. Also adds the tagged model: `Table`, `Array`, and `Scalar`, each implementing `json.Marshaler`, plus an `Integer` constructor.
+- `internal/toml/toml_test.go` (new): `TestTaggedEncoder` with subtests for tables, arrays, booleans, strings, floats, and datetimes. Plus tests for accepted and rejected `Decode` inputs.
+- `cmd/toml-decoder/main.go`: `run(args, stdin, stdout, stderr)` reads all of stdin, decodes, and writes one JSON line on success.
+- `cmd/toml-decoder/main_test.go`: replaced the stale test that asserted the stub's failure. New tests cover success, invalid input, arguments, read failure, and write failure.
+
+**Verification run**
+- `gofmt -l .`: no output.
+- `go vet ./...`: clean.
+- `go build ./...`: ok.
+- `go test -race -cover ./...`: both packages pass. `internal/toml` 100.0% coverage, `cmd/toml-decoder` 85.7%.
+- `sh sources/stage_contract.sh decoder`: exit 0.
+- `sh sources/stage_contract.sh architecture`: exit 0.
+- I did not run `sources/full_test.sh` or `stage_test.sh`. This block does not declare a conformance suite.
+
+**Decisions**
+- Low: `Decode` takes a `string` to match the FEATURE's stated Go surface. The stub took an `io.Reader`.
+- Low: The command rejects any arguments with exit 1, since the spec says it takes none.
+- Low: A whitespace-only document is treated as empty.
+
+**Note**
+- The gate rebuilds the tracked `toml-decoder` binary in the working tree. It was already shown as modified before I started.
+
+RESULT: SUCCESS
+
+FILES CHANGED:
+- cmd/toml-decoder/main.go
+- cmd/toml-decoder/main_test.go
+- internal/toml/toml.go
+- internal/toml/toml_test.go
+- toml-decoder (rebuilt by the decoder gate)
+
+SUMMARY:
+Implemented the decoder-contract step. The command reads stdin, calls `toml.Decode`, and writes tagged JSON plus a newline with exit 0. Failures write a diagnostic to stderr, nothing to stdout, and exit 1. The parser accepts only an empty document and a single bare-key decimal integer. The tagged encoder covers tables, arrays, booleans, strings, floats, and datetimes, and `TestTaggedEncoder` exercises them. gofmt, vet, build, race tests, and both stage gates pass.
+
+<blueprint-decisions>
+[{"spec":"FEATURE-Decoder.md","severity":"Low","subject":"Decode signature and input type","decision":"The FEATURE specifies Go surface toml.Decode(string) (<tagged value>, error), while the existing stub took io.Reader. I used string and return Table, the top-level tagged object. Accept if this is the intended surface."},{"spec":"FEATURE-Decoder.md","severity":"Low","subject":"Command arguments","decision":"The spec says the command takes no arguments and guardrails say never accept arguments. I made any argument a failure with a stderr diagnostic and exit 1. Accept, or replan if an argument-ignoring behavior was intended."},{"spec":"FEATURE-Decoder.md","severity":"Low","subject":"Whitespace-only input","decision":"A document containing only spaces, tabs, or newlines is treated as empty and yields {}, matching TOML's definition of an empty document. Accept or change on replan."}]
+</blueprint-decisions>

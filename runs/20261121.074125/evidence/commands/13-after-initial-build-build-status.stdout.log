@@ -1,0 +1,21 @@
+Drydock 0.9.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+Next: (no actionable steps — all done or blocked)
+
+Blueprint: toml
+Target: /home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/workspace/targets/toml
+Rows: <state> <type>  <Name>  [<id>]   — pass [<id>] to --step
+Block: Build Block 1 · Foundational  [block-1]   — [done] story Compilable standard-library-only Go module and decoder command boundary.  [architecture] — complete
+Block: Build Block 2 · Service  [block-2]   — [done] story Stdin, tagged JSON, diagnostic-stream, and exit-status contract for the decoder command.  [decoder-contract] — complete
+
+Block: Build Block 3 · Service  [block-3]   — 5/5 stories complete
+  [done]    story  TOML string forms: basic, multi-line basic, literal, and multi-line literal, with escape and control-character rules.  [parser-strings]
+  [done]    story  Offset date-time, local date-time, local date, and local time forms, with millisecond precision and truncation.  [parser-datetimes]
+  [done]    story  Bare, quoted, and dotted key forms and key-definition redefinition rules.  [parser-keys]
+  [done]    story  Comments, disallowed control characters, and UTF-8 encoding validation.  [parser-lexical-boundaries]
+  [done]    story  Booleans, integers, and floats, including 64-bit range enforcement and special float values.  [parser-lexical-scalars]
+Block: Build Block 4 · Service  [block-4]   — [done] story Standard tables, implicit table creation, redefinition errors, and arrays of tables.  [parser-tables] — complete
+Block: Build Block 5 · Service  [block-5]   — [done] story Arrays, inline tables, and inline-table closure.  [parser-arrays-inline] — complete
+Block: Build Block 6 · Feature  [block-6]   — [done] story Complete unfiltered toml-test conformance suite, the terminal verification of the decoder.  [conformance] — complete
+
+Steps: 10 total — 10 done, 0 built (await verify), 0 in review, 0 pending, 0 blocked by questions, 0 failed (100% complete)
+Buildable now: (none)

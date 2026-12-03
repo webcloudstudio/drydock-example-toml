@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/toml/DECISIONS.json</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/toml/DECISIONS.json</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../workspace/targets/toml/DECISIONS.json">Raw file</a></div></header>
+<article class="doc"><pre>[
+  {
+    &quot;id&quot;: &quot;Q-001&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;plan&quot;,
+    &quot;blueprint&quot;: &quot;ARCHITECTURE.md&quot;,
+    &quot;story&quot;: &quot;architecture&quot;,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Architecture story covers the analyzed architecture ID&quot;,
+    &quot;description&quot;: &quot;The foundational rule omits covers: on foundational stories, while the Manifest contract requires every analyzed Story ID to be named by exactly one story. STORY_GUIDANCE assigns the architecture gate to this story.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;The architecture story is foundational and declares covers: architecture, so that every analyzed Story ID has exactly one owner. Attribution is preserved through its gate.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-002&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;plan&quot;,
+    &quot;blueprint&quot;: &quot;ARCHITECTURE.md&quot;,
+    &quot;story&quot;: &quot;architecture&quot;,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Specification filenames for governed stories&quot;,
+    &quot;description&quot;: &quot;Each governed story implements exactly one specification. The Commander story IDs do not name files.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;architecture implements ARCHITECTURE.md. decoder-contract implements FEATURE-Decoder.md. The parser stories implement FEATURE-Strings.md, FEATURE-Scalars.md, FEATURE-Boundaries.md, FEATURE-Keys.md, FEATURE-Tables.md, FEATURE-Containers.md, and FEATURE-Datetimes.md. conformance implements FEATURE-Conformance.md.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-003&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;plan&quot;,
+    &quot;blueprint&quot;: &quot;ARCHITECTURE.md&quot;,
+    &quot;story&quot;: &quot;architecture&quot;,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Placement of Sea Trial st-001&quot;,
+    &quot;description&quot;: &quot;st-001 is the project acceptance proof. Its capability is exercised by every implementation story.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;st-001 is listed in accepts: on conformance, decoder-contract, and every parser story. architecture is foundational and carries no accepts:.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-004&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;plan&quot;,
+    &quot;blueprint&quot;: &quot;ARCHITECTURE.md&quot;,
+    &quot;story&quot;: &quot;architecture&quot;,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Response contract for invalid input&quot;,
+    &quot;description&quot;: &quot;COMPASS and the source require a non-zero exit and a stderr diagnostic for invalid input, and do not name a status code.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;Invalid input, read failures, and encode failures write a diagnostic to stderr, write nothing to stdout, and exit 1. Success exits 0.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-005&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;plan&quot;,
+    &quot;blueprint&quot;: &quot;ARCHITECTURE.md&quot;,
+    &quot;story&quot;: &quot;architecture&quot;,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;No persistence in this product&quot;,
+    &quot;description&quot;: &quot;The product reads stdin and writes stdout with no stored state. No DATABASE.md is authored.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;No DATABASE.md is authored and no story declares persistence stacks.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-006&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;plan&quot;,
+    &quot;blueprint&quot;: &quot;ARCHITECTURE.md&quot;,
+    &quot;story&quot;: &quot;architecture&quot;,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Type of the decoder-contract story&quot;,
+    &quot;description&quot;: &quot;The story builds the command entry point and tagged encoder on the language foundation, and it is not structure alone.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;decoder-contract is typed service. Only architecture is foundational.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-containers.md-representation-of-inline-tables-in-the-parser-tree&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-Containers.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Representation of inline tables in the parser tree&quot;,
+    &quot;description&quot;: &quot;Options were an open table node flagged as inline, or a closed leaf value. I stored each inline table as a leaf value holding a converted Table. This makes the closure rules follow from existing header and dotted-key checks without a new origin kind. Acceptable?&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;Options were an open table node flagged as inline, or a closed leaf value. I stored each inline table as a leaf value holding a converted Table. This makes the closure rules follow from existing header and dotted-key checks without a new origin kind. Acceptable?&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-datetimes.md-datetime-separator-and-offset-case&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-Datetimes.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Datetime separator and offset case&quot;,
+    &quot;description&quot;: &quot;Lowercase t and z are accepted as the T separator and Z offset, following the TOML ABNF&#x27;s case-insensitive strings, and are normalized to T and Z in the output. Is that acceptable?&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;Lowercase t and z are accepted as the T separator and Z offset, following the TOML ABNF&#x27;s case-insensitive strings, and are normalized to T and Z in the output. Is that acceptable?&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-decoder.md-command-arguments&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-Decoder.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Command arguments&quot;,
+    &quot;description&quot;: &quot;The spec says the command takes no arguments and guardrails say never accept arguments. I made any argument a failure with a stderr diagnostic and exit 1. Accept, or replan if an argument-ignoring behavior was intended.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;The spec says the command takes no arguments and guardrails say never accept arguments. I made any argument a failure with a stderr diagnostic and exit 1. Accept, or replan if an argument-ignoring behavior was intended.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-decoder.md-decode-signature-and-input-type&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-Decoder.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Decode signature and input type&quot;,
+    &quot;description&quot;: &quot;The FEATURE specifies Go surface toml.Decode(string) (&lt;tagged value&gt;, error), while the existing stub took io.Reader. I used string and return Table, the top-level tagged object. Accept if this is the intended surface.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;The FEATURE specifies Go surface toml.Decode(string) (&lt;tagged value&gt;, error), while the existing stub took io.Reader. I used string and return Table, the top-level tagged object. Accept if this is the intended surface.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-decoder.md-whitespace-only-input&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-Decoder.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Whitespace-only input&quot;,
+    &quot;description&quot;: &quot;A document containing only spaces, tabs, or newlines is treated as empty and yields {}, matching TOML&#x27;s definition of an empty document. Accept or change on replan.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;A document containing only spaces, tabs, or newlines is treated as empty and yields {}, matching TOML&#x27;s definition of an empty document. Accept or change on replan.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-scalars.md-float-overflow&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-Scalars.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Float overflow&quot;,
+    &quot;description&quot;: &quot;Floats whose magnitude exceeds binary64 range (for example 1e400) are rejected as out of range rather than encoded as inf. Is that acceptable?&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;Floats whose magnitude exceeds binary64 range (for example 1e400) are rejected as out of range rather than encoded as inf. Is that acceptable?&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-strings.md-whitespace-before-a-line-ending-backslash&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-Strings.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Whitespace before a line-ending backslash&quot;,
+    &quot;description&quot;: &quot;Only whitespace after the backslash, up to the newline, is trimmed. The whitespace before the backslash is kept, which matches the acceptance case expecting &#x27;first second&#x27;. Is that acceptable?&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;Only whitespace after the backslash, up to the newline, is trimmed. The whitespace before the backslash is kept, which matches the acceptance case expecting &#x27;first second&#x27;. Is that acceptable?&quot;
+  },
+  {
+    &quot;id&quot;: &quot;build-feature-tables.md-dotted-keys-extending-an-implicit-super-table&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;origin&quot;: &quot;build&quot;,
+    &quot;blueprint&quot;: &quot;FEATURE-Tables.md&quot;,
+    &quot;story&quot;: null,
+    &quot;status&quot;: &quot;recommended&quot;,
+    &quot;archived&quot;: false,
+    &quot;title&quot;: &quot;Dotted keys extending an implicit super-table&quot;,
+    &quot;description&quot;: &quot;The spec says dotted keys may not redefine a header-defined table. I also reject dotted keys that extend a table created implicitly by an earlier header, e.g. [a.b.c] then [a] then b.x = 1. This follows TOML 1.0&#x27;s rule that dotted keys only define tables not previously created. Is that acceptable, or should implicit super-tables stay extendable?&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;The spec says dotted keys may not redefine a header-defined table. I also reject dotted keys that extend a table created implicitly by an earlier header, e.g. [a.b.c] then [a] then b.x = 1. This follows TOML 1.0&#x27;s rule that dotted keys only define tables not previously created. Is that acceptable, or should implicit super-tables stay extendable?&quot;
+  }
+]
+</pre></article>
+</main>
+</body>
+</html>

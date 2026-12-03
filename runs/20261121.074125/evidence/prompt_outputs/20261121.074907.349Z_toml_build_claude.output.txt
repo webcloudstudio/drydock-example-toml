@@ -1,0 +1,28 @@
+The build directory has only the staged `sources/` and an empty git repo. Go 1.24.6 meets the 1.22 floor. I'll create the module, the command, and the parser package.Now a test beside the command, asserting the read-back contract (exit status and empty stdout on failure), then the gates.Everything passes. The gate leaves a `toml-decoder` binary in the root, which is a build artifact, so I'll remove it and confirm the tree is clean.RESULT: SUCCESS
+
+FILES CHANGED:
+- go.mod
+- cmd/toml-decoder/main.go
+- cmd/toml-decoder/main_test.go
+- internal/toml/toml.go
+
+SUMMARY:
+- `go.mod` declares module `github.com/owner/toml-decoder` with `go 1.22` and no `require` directive. The toolchain is go1.24.6, which meets the floor.
+- `cmd/toml-decoder/main.go` is `package main`. It imports only the standard library and the module's own `internal/toml`. Its `run(stdin, stdout, stderr) int` returns 1 with a stderr diagnostic and nothing on stdout when decoding fails.
+- `internal/toml/toml.go` exposes `Decode(io.Reader) (Table, error)`, `Table`, and `ErrNotImplemented`. It is a stub that always fails, because the parser belongs to a later block.
+- `cmd/toml-decoder/main_test.go` checks the failure contract: exit code 1, empty stdout, and non-empty stderr. It reads the values back rather than matching message text.
+
+Checks run, all in the build directory:
+- `gofmt -l .`: no output.
+- `go vet ./...`: clean.
+- `go build ./...`: clean.
+- `go test -race -cover ./...`: `cmd/toml-decoder` passes (60.0% coverage). `internal/toml` has no tests yet and reports 0.0%.
+- `sh sources/stage_contract.sh architecture`: exit 0.
+- `go mod verify`: all modules verified.
+- `sources/` is unchanged.
+
+Notes:
+- The architecture gate writes a `toml-decoder` binary into the module root. I deleted it afterward, so the tree holds only the source files.
+- I did not write `ARCHITECTURE.md` into the build directory. The blueprint copy at `workspace/targets/toml/blueprint/ARCHITECTURE.md` is a protected Drydock artifact, and it already records the module layout, the package boundary, and the 1.22 floor. The build step's instruction to record these there is therefore not carried out in this directory.
+- The `decoder` stage gate is not expected to pass yet. The stub makes every input fail, so valid TOML is rejected. That belongs to a later block.
+- I made no git commits.

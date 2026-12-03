@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/commands/17-score-acceptance.stdout.log</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/commands/17-score-acceptance.stdout.log</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/commands/17-score-acceptance.stdout.log">Raw file</a></div></header>
+<article class="doc"><pre>Drydock 0.9.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+
+Acceptance verification: toml  (2026-11-21T08:01:46+00:00)
+  PASS 23   FAIL 0   UNVERIFIED 0   PREPASSED 6   (29 AC)
+
+  ✓ PASS        1d886801-ed56-5638-a179-3f50c4c79897  parser-lexical-boundaries  FEATURE-Boundaries.md
+  ✓ PASS        3e02fbe2-6b25-500f-b1bf-b6ee0af722d6  parser-lexical-boundaries  FEATURE-Boundaries.md
+  ~ PREPASSED   b33fc030-1e02-51f5-a1ef-25ad957e0380  parser-lexical-boundaries  FEATURE-Boundaries.md
+  ~ PREPASSED   71957baa-6b70-5a8c-ac8f-e6684d89e9dd  parser-lexical-boundaries  FEATURE-Boundaries.md
+  ✓ PASS        5ebbb05c-2dd1-5715-8723-45981cf11c94  parser-lexical-boundaries  FEATURE-Boundaries.md
+  ✓ PASS        9f16c460-3c59-5525-9e4f-b9127b299e2e  decoder-contract           FEATURE-Decoder.md
+  ✓ PASS        620c4ff8-e007-59d3-bf5d-39e26f552e46  decoder-contract           FEATURE-Decoder.md
+  ~ PREPASSED   46b182c4-a625-558f-a04b-82eec492ddde  decoder-contract           FEATURE-Decoder.md
+  ✓ PASS        1ca5b35a-e00c-5f77-9bae-ee5d2903d0d1  decoder-contract           FEATURE-Decoder.md
+  ✓ PASS        5aeb3185-f25a-58b9-a665-a0b82effb81c  decoder-contract           FEATURE-Decoder.md
+  ✓ PASS        4c2feb9d-8b86-5e7c-964d-8b82d95da843  parser-tables              FEATURE-Tables.md
+  ✓ PASS        b10c36cf-6464-5f50-83b0-4c25ac8c6447  parser-keys                FEATURE-Keys.md
+  ✓ PASS        d1422844-bb97-5def-a700-1aaed1ff1245  parser-datetimes           FEATURE-Datetimes.md
+  ✓ PASS        28163826-ab1b-5b13-b94d-215ef8cea699  architecture               ARCHITECTURE.md
+  ✓ PASS        cac4a952-1874-578e-9ec3-eb5f5c9c8c9a  architecture               ARCHITECTURE.md
+  ✓ PASS        05040ad3-78d5-5412-b43b-b5ecef9cb854  architecture               ARCHITECTURE.md
+  ✓ PASS        8be1d53a-3100-5a5d-8180-a90e21ba4ecd  parser-lexical-scalars     FEATURE-Scalars.md
+  ✓ PASS        4cbaa2d5-f2ab-54dc-b529-3c66238be204  parser-lexical-scalars     FEATURE-Scalars.md
+  ✓ PASS        e813dad2-f43f-5890-b119-1d849f77a66a  parser-lexical-scalars     FEATURE-Scalars.md
+  ✓ PASS        2128c665-d9b0-5124-a6c5-f01ee1218b02  parser-lexical-scalars     FEATURE-Scalars.md
+  ~ PREPASSED   4a6582f6-6ceb-54c5-9b9d-a7d77e67e941  parser-lexical-scalars     FEATURE-Scalars.md
+  ✓ PASS        daa208e2-4ab7-5469-bd9f-2d6d5e1e4298  parser-lexical-scalars     FEATURE-Scalars.md
+  ~ PREPASSED   1b3ee1e3-7133-5dc9-872c-db7f5f44cfc9  conformance                FEATURE-Conformance.md
+  ✓ PASS        888cad6f-8c04-5230-b7a7-1107a0ce4419  parser-arrays-inline       FEATURE-Containers.md
+  ✓ PASS        73915e0f-8ec1-5eb6-a3ae-7dc782c2fc45  parser-strings             FEATURE-Strings.md
+  ~ PREPASSED   bbdf218b-9254-5cb0-a643-675616e5b8bc  parser-strings             FEATURE-Strings.md
+  ✓ PASS        5a09e003-0a76-5dce-90a7-aa4cfa24d2c0  parser-strings             FEATURE-Strings.md
+  ✓ PASS        b5bf4593-3b10-56b7-97f9-ebab3e7776a7  parser-strings             FEATURE-Strings.md
+  ✓ PASS        e40720f2-467a-55c4-917e-3867c5d0270f  parser-strings             FEATURE-Strings.md
+
+  ~ PREPASSED   b33fc030-1e02-51f5-a1ef-25ad957e0380
+        intent: Disallowed control characters in a comment, a literal string, and a basic string are each rejected with failure status and empty stdout.
+        green at this block&#x27;s baseline too, before its code existed — confirm the criterion exercises the story&#x27;s work
+
+  ~ PREPASSED   71957baa-6b70-5a8c-ac8f-e6684d89e9dd
+        intent: Input bytes that are not valid UTF-8 are rejected, whether they appear in a value or in a comment.
+        green at this block&#x27;s baseline too, before its code existed — confirm the criterion exercises the story&#x27;s work
+
+  ~ PREPASSED   46b182c4-a625-558f-a04b-82eec492ddde
+        intent: Malformed TOML produces a diagnostic on stderr, nothing on stdout, and failure status.
+        green at this block&#x27;s baseline too, before its code existed — confirm the criterion exercises the story&#x27;s work
+
+  ~ PREPASSED   4a6582f6-6ceb-54c5-9b9d-a7d77e67e941
+        intent: Malformed booleans, integers, floats, and out-of-range integers are each rejected with failure status and empty stdout.
+        green at this block&#x27;s baseline too, before its code existed — confirm the criterion exercises the story&#x27;s work
+
+  ~ PREPASSED   1b3ee1e3-7133-5dc9-872c-db7f5f44cfc9
+        intent: The assembled decoder command passes the complete unfiltered conformance suite.
+        green at this block&#x27;s baseline too, before its code existed — confirm the criterion exercises the story&#x27;s work
+
+  ~ PREPASSED   bbdf218b-9254-5cb0-a643-675616e5b8bc
+        intent: Unlisted escape sequences, non-scalar Unicode escapes, and newlines inside a literal string are each rejected with failure status and empty stdout.
+        green at this block&#x27;s baseline too, before its code existed — confirm the criterion exercises the story&#x27;s work
+
+  Run `drydock score ac toml --full` for untruncated output per failure.
+
+
+  Proof coverage: 23 of 29 criteria are proof — green here, and observed red before the work that turned them green.
+    6 are not. Each names a story whose acceptance did not test it.
+
+    PREPASSED  b33fc030-1e02-51f5-a1ef-25ad957e0380  parser-lexical-boundaries  FEATURE-Boundaries.md
+               green before its block built
+    PREPASSED  71957baa-6b70-5a8c-ac8f-e6684d89e9dd  parser-lexical-boundaries  FEATURE-Boundaries.md
+               green before its block built
+    PREPASSED  46b182c4-a625-558f-a04b-82eec492ddde  decoder-contract  FEATURE-Decoder.md
+               green before its block built
+    PREPASSED  4a6582f6-6ceb-54c5-9b9d-a7d77e67e941  parser-lexical-scalars  FEATURE-Scalars.md
+               green before its block built
+    PREPASSED  1b3ee1e3-7133-5dc9-872c-db7f5f44cfc9  conformance  FEATURE-Conformance.md
+               green before its block built
+    PREPASSED  bbdf218b-9254-5cb0-a643-675616e5b8bc  parser-strings  FEATURE-Strings.md
+               green before its block built
+
+Soundings: /home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/workspace/targets/toml/SOUNDINGS.md
+Target - committed project workspace git store
+</pre></article>
+</main>
+</body>
+</html>

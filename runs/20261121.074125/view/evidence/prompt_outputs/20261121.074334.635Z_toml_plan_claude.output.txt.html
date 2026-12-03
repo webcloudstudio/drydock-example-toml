@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompt_outputs/20261121.074334.635Z_toml_plan_claude.output.txt</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompt_outputs/20261121.074334.635Z_toml_plan_claude.output.txt</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompt_outputs/20261121.074334.635Z_toml_plan_claude.output.txt">Raw file</a></div></header>
+<article class="doc"><pre>=== BEGIN ARTIFACT ARCHITECTURE.md ===
+# ARCHITECTURE: TOML Decoder Module
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261121 V1 |
+| Description | Module layout, package boundary, and toolchain floor for the TOML v1.0.0 decoder command. |
+| Depends On  | — |
+| Provides    | cmd/toml-decoder, internal/toml |
+| Phase       | 1 |
+
+## Purpose
+
+The decoder is one Go module that uses the standard library only. A command package reads TOML from stdin and writes tagged JSON to stdout. A parser package owns all TOML syntax and the tagged value model.
+
+## Module Layout
+
+```
+go.mod                       # module github.com/owner/toml-decoder; go directive 1.22; no require directive
+cmd/toml-decoder/main.go     # package main: reads stdin, calls toml.Decode, encodes stdout
+internal/toml/               # package toml: Decode, the tagged value model, and its JSON encoding
+```
+
+## Module Ownership
+
+| Boundary | Owner | Low-level APIs it may use |
+|---|---|---|
+| stdin, stdout, stderr, exit status | cmd/toml-decoder | io, os, encoding/json |
+| TOML syntax, key/table semantics, value typing | internal/toml | strings, strconv, unicode, unicode/utf8, time, math, errors |
+| Tagged JSON encoding of values and tables | internal/toml (types implementing json.Marshaler) | encoding/json |
+
+`internal/toml` is not importable outside this module. `cmd/toml-decoder` never parses TOML itself.
+
+## Toolchain Floor
+
+- The `go` directive in `go.mod` is `1.22` or newer.
+- `go.mod` contains no `require` directive.
+- Only standard-library packages are imported anywhere in the module.
+
+## Decisions Recorded
+
+- Invalid input, read failure, and encode failure write a diagnostic to stderr, write nothing to stdout, and exit 1. Success exits 0 (Q-004).
+- The `architecture` story carries `covers: architecture` and has no `accepts:` (Q-001, Q-003).
+- The product has no persistent state and no DATABASE.md (Q-005).
+
+## Programmatic Acceptance
+
+=== AC architecture-go-mod ===
+Intent: The root module file declares no third-party requirement and names a Go toolchain of 1.22 or newer.
+
+import re
+
+with open(&quot;go.mod&quot;, encoding=&quot;utf-8&quot;) as stream:
+    gomod = stream.read()
+
+assert re.search(r&quot;^\s*require[\s(]&quot;, gomod, re.MULTILINE) is None, gomod
+match = re.search(r&quot;^go (\d+)\.(\d+)&quot;, gomod, re.MULTILINE)
+assert match is not None, gomod
+assert (int(match.group(1)), int(match.group(2))) &gt;= (1, 22), gomod
+=== END AC architecture-go-mod ===
+
+=== AC architecture-packages-build ===
+Intent: The command package and the parser package both compile from this module.
+
+import os
+import subprocess
+
+for package in [&quot;./cmd/toml-decoder&quot;, &quot;./internal/toml&quot;]:
+    build = subprocess.run(
+        [&quot;go&quot;, &quot;build&quot;, &quot;-o&quot;, os.devnull, package],
+        capture_output=True, text=True,
+    )
+    print(package, build.stdout, build.stderr)
+    assert build.returncode == 0, (package, build.returncode)
+=== END AC architecture-packages-build ===
+
+=== AC architecture-stage-gate ===
+Intent: The governed architecture gate passes for this module.
+
+import subprocess
+
+result = subprocess.run(
+    [&quot;sh&quot;, &quot;sources/stage_contract.sh&quot;, &quot;architecture&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0, result.returncode
+=== END AC architecture-stage-gate ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Do not import any third-party module, including `github.com/BurntSushi/toml`, `github.com/pelletier/go-toml`, and `github.com/naoina/toml`.
+- Do not add a `require` directive to `go.mod`.
+- Do not modify `sources/full_test.sh`, `sources/run_conformance.sh`, or `sources/setup_harness.sh`.
+- Do not change the stdin, stdout, and exit-status contract through the module layout.
+
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-Decoder.md ===
+# FEATURE: Decoder Contract
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261121 V1 |
+| Description | Stdin, tagged JSON, stderr, and exit-status contract of the decoder command. |
+| Depends On  | ARCHITECTURE.md |
+| Provides    | toml.Decode, tagged JSON encoder |
+| Phase       | 2 |
+
+## Purpose
+
+The command reads all of stdin, decodes it with `internal/toml.Decode`, writes the tagged result as JSON to stdout, and exits 0. Any failure writes a diagnostic to stderr, writes nothing to stdout, and exits 1.
+
+## Behavior
+
+- The command takes no arguments, reads no configuration, and has no side effects beyond stdout and stderr.
+- A successful run writes one JSON document followed by a newline to stdout and exits 0.
+- A read, decode, or encode failure writes a non-empty diagnostic to stderr, writes nothing to stdout, and exits 1.
+- At this stage `toml.Decode` decodes only two inputs: an empty document, which yields `{}`, and a bare-key decimal integer assignment such as `answer = 42`. Any other input that is invalid TOML, such as `answer = [`, returns an error. Later parser stories extend the decoder.
+- The tagged encoding follows the interface contract: tables become objects, arrays become arrays, and every value becomes `{&quot;type&quot;: ..., &quot;value&quot;: ...}` with `value` always a JSON string. Integers use base-10 text.
+- The tagged encoder lives in `internal/toml` as types implementing `json.Marshaler`. Its own Go test, `TestTaggedEncoder`, covers tables, arrays, booleans, strings, floats, and datetimes directly.
+
+## Interface
+
+- Input: TOML bytes on stdin.
+- Output: tagged JSON on stdout, exit 0; or a diagnostic on stderr, empty stdout, exit 1.
+- Go surface: `toml.Decode(string) (&lt;tagged value&gt;, error)`.
+
+## Programmatic Acceptance
+
+=== AC decoder-empty-document ===
+Intent: An empty TOML document decodes to an empty JSON object with success.
+
+from drydock_go import cli_runner
+import json
+
+code, out, err = cli_runner(input=&quot;&quot;)
+assert code == 0, (code, out, err)
+assert json.loads(out) == {}
+=== END AC decoder-empty-document ===
+
+=== AC decoder-bare-integer ===
+Intent: A single bare-key decimal integer assignment decodes to a tagged integer whose value is the same text.
+
+from drydock_go import cli_runner
+import json
+
+key = &quot;answer&quot;
+value = &quot;42&quot;
+source = f&quot;{key} = {value}\n&quot;
+code, out, err = cli_runner(input=source)
+assert code == 0, (code, out, err)
+assert json.loads(out) == {key: {&quot;type&quot;: &quot;integer&quot;, &quot;value&quot;: value}}
+=== END AC decoder-bare-integer ===
+
+=== AC decoder-invalid-input ===
+Intent: Malformed TOML produces a diagnostic on stderr, nothing on stdout, and failure status.
+
+from drydock_go import cli_runner
+
+code, out, err = cli_runner(input=&quot;answer = [\n&quot;)
+assert code == 1, (code, out, err)
+assert out == &quot;&quot;, (code, out, err)
+assert err.strip() != &quot;&quot;, (code, out, err)
+=== END AC decoder-invalid-input ===
+
+=== AC decoder-encoder-test ===
+Intent: The tagged encoder renders tables, arrays, booleans, strings, floats, and datetimes as specified.
+
+from drydock_go import run_test
+
+result = run_test(&quot;./internal/toml&quot;, &quot;TestTaggedEncoder&quot;)
+print(result.stdout)
+print(result.stderr)
+assert result.passed, (result.status, result.stdout, result.stderr)
+=== END AC decoder-encoder-test ===
+
+=== AC decoder-stage-gate ===
+Intent: The governed decoder gate passes for the command contract.
+Requires: executable=python; scope=test
+
+import subprocess
+
+result = subprocess.run(
+    [&quot;sh&quot;, &quot;sources/stage_contract.sh&quot;, &quot;decoder&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0, result.returncode
+=== END AC decoder-stage-gate ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Never write non-JSON to stdout for invalid input.
+- Never accept arguments or read configuration files.
+- Do not assert rejection of valid TOML at this stage; later parser stories must accept it.
+- Do not change the exit status for failure from 1 without recording a new decision.
+
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-Strings.md ===
+# FEATURE: TOML String Forms
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261121 V1 |
+| Description | Basic, multi-line basic, literal, and multi-line literal strings with escape and control-character rules. |
+| Depends On  | FEATURE-Decoder.md |
+| Provides    | — |
+| Phase       | 3 |
+
+## Purpose
+
+`internal/toml` decodes all four TOML v1.0.0 string forms from `sources/toml-v1.0.0.md`. Decoded strings are tagged with type `string`.
+
+## Behavior
+
+- Basic strings (`&quot;...&quot;`) reject an unescaped quotation mark, an unescaped backslash, and the disallowed control characters. The compact escapes `\b \t \n \f \r \&quot; \\`, plus `\uXXXX` and `\UXXXXXXXX` whose values are Unicode scalar values, are accepted. Every other escape sequence is a parse error, including surrogate code points.
+- Multi-line basic strings (`&quot;&quot;&quot;...&quot;&quot;&quot;`) trim one newline immediately after the opening delimiter. A line-ending backslash trims the backslash, the whitespace before it, and all following whitespace and newlines up to the next non-whitespace character or the closing delimiter. Control characters other than tab, LF, and CR are rejected.
+- Literal strings (`&#x27;...&#x27;`) perform no escaping and must stay on one line.
+- Multi-line literal strings (`&#x27;&#x27;&#x27;...&#x27;&#x27;&#x27;`) trim one newline immediately after the opening delimiter and perform no escaping. Sequences of three or more single quotes inside them are a parse error.
+
+## Interface
+
+- Consumes `toml.Decode`; produces tagged values of type `string`.
+
+## Questions
+
+- The governed gate passes one pattern argument to `sources/stage_test.sh`, which accepts no further arguments. A `Probe:` declaration therefore cannot be expressed through this runner, and the gate is declared without one. The plan decides the probe policy for scoped gates.
+
+## Programmatic Acceptance
+
+=== AC strings-basic-escapes ===
+Intent: A basic string decodes its compact and Unicode escape sequences to the characters they name.
+
+from drydock_go import cli_runner
+import json
+
+expected = &quot;a\tb\&quot;c\\d\u00e9&quot;
+source = &#x27;text = &quot;a\\tb\\&quot;c\\\\d\\u00e9&quot;\n&#x27;
+code, out, err = cli_runner(input=source)
+assert code == 0, (code, out, err)
+assert json.loads(out)[&quot;text&quot;] == {&quot;type&quot;: &quot;string&quot;, &quot;value&quot;: expected}, (source, out)
+=== END AC strings-basic-escapes ===
+
+=== AC strings-invalid-escape ===
+Intent: Unlisted escape sequences, non-scalar Unicode escapes, and newlines inside a literal string are each rejected with failure status and empty stdout.
+
+from drydock_go import cli_runner
+
+invalid_sources = [
+    &#x27;text = &quot;bad\\q&quot;\n&#x27;,
+    &#x27;text = &quot;surrogate\\uD800&quot;\n&#x27;,
+    &quot;text = &#x27;one\ntwo&#x27;\n&quot;,
+]
+for source in invalid_sources:
+    code, out, err = cli_runner(input=source)
+    assert code == 1, (source, code, out, err)
+    assert out == &quot;&quot;, (source, out, err)
+=== END AC strings-invalid-escape ===
+
+=== AC strings-multiline-basic ===
+Intent: Multi-line basic strings trim the newline after the opening delimiter and apply line-ending backslashes.
+
+from drydock_go import cli_runner
+import json
+
+cases = [
+    (&#x27;text = &quot;&quot;&quot;\nfirst \\\n\n   second&quot;&quot;&quot;\n&#x27;, &quot;first second&quot;),
+    (&#x27;text = &quot;&quot;&quot;\nline1\nline2&quot;&quot;&quot;\n&#x27;, &quot;line1\nline2&quot;),
+]
+for source, expected in cases:
+    code, out, err = cli_runner(input=source)
+    assert code == 0, (source, code, out, err)
+    assert json.loads(out)[&quot;text&quot;] == {&quot;type&quot;: &quot;string&quot;, &quot;value&quot;: expected}, (source, out)
+=== END AC strings-multiline-basic ===
+
+=== AC strings-literal-no-escape ===
+Intent: Literal and multi-line literal strings keep backslashes exactly as written.
+
+from drydock_go import cli_runner
+import json
+
+literal_value = &quot;C:\\Users\\nodejs&quot;
+sources = [
+    &quot;text = &#x27;&quot; + literal_value + &quot;&#x27;\n&quot;,
+    &quot;text = &#x27;&#x27;&#x27;\n&quot; + literal_value + &quot;&#x27;&#x27;&#x27;\n&quot;,
+]
+for source in sources:
+    code, out, err = cli_runner(input=source)
+    assert code == 0, (source, code, out, err)
+    assert json.loads(out)[&quot;text&quot;] == {&quot;type&quot;: &quot;string&quot;, &quot;value&quot;: literal_value}, (source, out)
+=== END AC strings-literal-no-escape ===
+
+=== AC strings-stage-gate ===
+Intent: The string forms pass their governed slice of the authoritative conformance suite.
+Suite: scoped
+
+import subprocess
+
+result = subprocess.run(
+    [&quot;sh&quot;, &quot;sources/stage_test.sh&quot;, &quot;valid/string/**,invalid/string/**&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0, result.returncode
+=== END AC strings-stage-gate ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Reject invalid TOML strings as strictly as valid ones are accepted.
+- Never accept an escape sequence the specification does not list.
+- Never filter, skip, or reinterpret suite cases to pass the string gate.
+
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-Scalars.md ===
+# FEATURE: TOML Booleans, Integers, and Floats
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261121 V1 |
+| Description | Booleans, decimal, hexadecimal, octal, and binary integers, and IEEE 754 floats with special values. |
+| Depends On  | FEATURE-Decoder.md |
+| Provides    | — |
+| Phase       | 3 |
+
+## Purpose
+
+`internal/toml` decodes booleans, integers, and floats from `sources/toml-v1.0.0.md`, and rejects malformed or out-of-range numbers.
+
+## Behavior
+
+- Booleans are the lowercase tokens `true` and `false`, tagged `bool`.
+- Integers accept an optional sign on decimal values, underscores between digits, and the `0x`, `0o`, and `0b` prefixes. Leading zeros on decimal values, a leading plus on prefixed values, and underscores adjacent to a prefix or to a non-digit are parse errors.
+- Integers must fit the signed 64-bit range. An out-of-range integer is a parse error, never a lossy value.
+- The integer `value` is the base-10 text of the number, for example `0xdead_beef` encodes as `3735928559`.
+- Floats are IEEE 754 binary64 with an integer part and a fractional and/or exponent part. Digits are required on both sides of a decimal point. Bare `.7`, `7.`, and `3.e+20` are parse errors.
+- The special values `inf`, `+inf`, `-inf`, `nan`, `+nan`, and `-nan` are accepted in lowercase only. Float `value` text is the shortest decimal that round-trips to the same binary64 value; the special values are spelled `inf`, `-inf`, and `nan`.
+
+## Interface
+
+- Consumes `toml.Decode`; produces tagged values of types `bool`, `integer`, and `float`.
+
+## Questions
+
+- The governed gate passes one pattern argument to `sources/stage_test.sh`, which accepts no further arguments. A `Probe:` declaration therefore cannot be expressed through this runner, and the gate is declared without one. The plan decides the probe policy for scoped gates.
+
+## Programmatic Acceptance
+
+=== AC scalars-bool ===
+Intent: The boolean tokens decode to tagged booleans that keep their written text.
+
+from drydock_go import cli_runner
+import json
+
+literals = {&quot;flag&quot;: &quot;true&quot;, &quot;other&quot;: &quot;false&quot;}
+source = &quot;&quot;.join(f&quot;{key} = {text}\n&quot; for key, text in literals.items())
+code, out, err = cli_runner(input=source)
+assert code == 0, (code, out, err)
+decoded = json.loads(out)
+for key, text in literals.items():
+    assert decoded[key] == {&quot;type&quot;: &quot;bool&quot;, &quot;value&quot;: text}, (key, decoded[key])
+=== END AC scalars-bool ===
+
+=== AC scalars-integer-bases ===
+Intent: Decimal, hexadecimal, octal, and binary integers decode to the base-10 value of the number they spell.
+
+from drydock_go import cli_runner
+import json
+
+literals = {&quot;dec&quot;: &quot;42&quot;, &quot;neg&quot;: &quot;-17&quot;, &quot;hex&quot;: &quot;0xdead_beef&quot;, &quot;oct&quot;: &quot;0o755&quot;, &quot;bin&quot;: &quot;0b11010110&quot;}
+source = &quot;&quot;.join(f&quot;{key} = {text}\n&quot; for key, text in literals.items())
+code, out, err = cli_runner(input=source)
+assert code == 0, (code, out, err)
+decoded = json.loads(out)
+for key, text in literals.items():
+    expected = str(int(text.replace(&quot;_&quot;, &quot;&quot;), 0))
+    assert decoded[key] == {&quot;type&quot;: &quot;integer&quot;, &quot;value&quot;: expected}, (key, decoded[key])
+=== END AC scalars-integer-bases ===
+
+=== AC scalars-integer-range ===
+Intent: The largest and smallest signed 64-bit integers decode exactly.
+
+from drydock_go import cli_runner
+import json
+
+upper = str(2**63 - 1)
+lower = str(-(2**63))
+source = f&quot;max = {upper}\nmin = {lower}\n&quot;
+code, out, err = cli_runner(input=source)
+assert code == 0, (code, out, err)
+decoded = json.loads(out)
+assert decoded[&quot;max&quot;] == {&quot;type&quot;: &quot;integer&quot;, &quot;value&quot;: upper}, decoded
+assert decoded[&quot;min&quot;] == {&quot;type&quot;: &quot;integer&quot;, &quot;value&quot;: lower}, decoded
+=== END AC scalars-integer-range ===
+
+=== AC scalars-float-values ===
+Intent: Decimal, exponent, underscore-grouped, and special floats decode to the binary64 value their text names.
+
+from drydock_go import cli_runner
+import json
+import math
+
+literals = {
+    &quot;f1&quot;: &quot;+1.0&quot;,
+    &quot;f2&quot;: &quot;-0.01&quot;,
+    &quot;f3&quot;: &quot;5e+22&quot;,
+    &quot;f4&quot;: &quot;6.626e-34&quot;,
+    &quot;f5&quot;: &quot;224_617.445_991_228&quot;,
+    &quot;f6&quot;: &quot;-inf&quot;,
+    &quot;f7&quot;: &quot;nan&quot;,
+}
+source = &quot;&quot;.join(f&quot;{key} = {text}\n&quot; for key, text in literals.items())
+code, out, err = cli_runner(input=source)
+assert code == 0, (code, out, err)
+decoded = json.loads(out)
+for key, text in literals.items():
+    assert decoded[key][&quot;type&quot;] == &quot;float&quot;, (key, decoded[key])
+    observed = float(decoded[key][&quot;value&quot;])
+    expected = float(text.replace(&quot;_&quot;, &quot;&quot;))
+    if math.isnan(expected):
+        assert math.isnan(observed), (key, decoded[key])
+    else:
+        assert observed == expected, (key, decoded[key])
+=== END AC scalars-float-values ===
+
+=== AC scalars-invalid-literals ===
+Intent: Malformed booleans, integers, floats, and out-of-range integers are each rejected with failure status and empty stdout.
+
+from drydock_go import cli_runner
+
+over = str(2**63)
+under = str(-(2**63) - 1)
+invalid_texts = [&quot;.7&quot;, &quot;7.&quot;, &quot;3.e+20&quot;, &quot;1__0&quot;, &quot;1_&quot;, &quot;+0xff&quot;, &quot;01&quot;, &quot;True&quot;, over, under]
+for text in invalid_texts:
+    source = f&quot;a = {text}\n&quot;
+    code, out, err = cli_runner(input=source)
+    assert code == 1, (source, code, out, err)
+    assert out == &quot;&quot;, (source, out, err)
+=== END AC scalars-invalid-literals ===
+
+=== AC scalars-stage-gate ===
+Intent: The boolean, integer, and float forms pass their governed slice of the authoritative conformance suite.
+Suite: scoped
+
+import subprocess
+
+pattern = &quot;valid/bool/**,valid/integer/**,valid/float/**,invalid/bool/**,invalid/integer/**,invalid/float/**&quot;
+result = subprocess.run(
+    [&quot;sh&quot;, &quot;sources/stage_test.sh&quot;, pattern],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0, result.returncode
+=== END AC scalars-stage-gate ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Never produce a lossy integer; out-of-range values are parse errors.
+- Never accept a bare float without digits on both sides of the decimal point.
+- Never filter, skip, or reinterpret suite cases to pass the scalar gate.
+
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-Boundaries.md ===
+# FEATURE: TOML Comments, Control Characters, and Encoding
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261121 V1 |
+| Description | Comment syntax, disallowed control characters, and UTF-8 validation of the input document. |
+| Depends On  | FEATURE-Decoder.md |
+| Provides    | — |
+| Phase       | 3 |
+
+## Purpose
+
+`internal/toml` treats a hash outside a string as the start of a comment, enforces the control-character rules the specification names, and requires valid UTF-8 input.
+
+## Behavior
+
+- A hash outside a string starts a comment that runs to the end of the line or end of file. A comment may end the document with or without a trailing newline.
+- A tab is allowed inside a comment. Other control characters (U+0000 to U+0008, U+000A to U+001F, U+007F) are parse errors in a comment, a literal string, or a basic string.
+- Input that is not valid UTF-8 is a parse error, including invalid bytes inside a comment.
+- A comment directly after a literal value with no whitespace is valid.
+
+## Interface
+
+- Consumes `toml.Decode`; produces no new tagged types.
+
+## Questions
+
+- The governed gate passes one pattern argument to `sources/stage_test.sh`, which accepts no further arguments. A `Probe:` declaration therefore cannot be expressed through this runner, and the gate is declared without one. The plan decides the probe policy for scoped gates.
+
+## Programmatic Acceptance
+
+=== AC boundaries-comment-valid ===
+Intent: Comments at end of file, with or without a trailing newline, and comments containing a tab or non-ASCII text leave the document value unchanged.
+Encoding: utf-8
+
+from drydock_go import cli_runner
+import json
+
+expected_value = &quot;1&quot;
+sources = [
+    &quot;a = 1 # note&quot;,
+    &quot;a = 1 # note\n&quot;,
+    &quot;a = 1 # tab\tinside\n&quot;,
+    &quot;a = 1 # caf\u00e9 \u4e2d\n&quot;,
+]
+for source in sources:
+    code, out, err = cli_runner(input=source)
+    assert code == 0, (source, code, out, err)
+    assert json.loads(out) == {&quot;a&quot;: {&quot;type&quot;: &quot;integer&quot;, &quot;value&quot;: expected_value}}, (source, out)
+=== END AC boundaries-comment-valid ===
+
+=== AC boundaries-comment-after-literal ===
+Intent: A comment written directly after a basic string with no whitespace is accepted.
+
+from drydock_go import cli_runner
+import json
+
+expected_value = &quot;x&quot;
+source = &#x27;a = &quot;x&quot;# note\n&#x27;
+code, out, err = cli_runner(input=source)
+assert code == 0, (code, out, err)
+assert json.loads(out) == {&quot;a&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;value&quot;: expected_value}}, out
+=== END AC boundaries-comment-after-literal ===
+
+=== AC boundaries-control-rejected ===
+Intent: Disallowed control characters in a comment, a literal string, and a basic string are each rejected with failure status and empty stdout.
+
+from drydock_go import cli_runner
+
+sources = [
+    &quot;a = 1 # bell\x07\n&quot;,
+    &quot;a = 1 # del\x7f\n&quot;,
+    &quot;a = &#x27;x\x01&#x27;\n&quot;,
+    &#x27;a = &quot;x\x01&quot;\n&#x27;,
+]
+for source in sources:
+    code, out, err = cli_runner(input=source)
+    assert code == 1, (source, code, out, err)
+    assert out == &quot;&quot;, (source, out, err)
+=== END AC boundaries-control-rejected ===
+
+=== AC boundaries-invalid-utf8 ===
+Intent: Input bytes that are not valid UTF-8 are rejected, whether they appear in a value or in a comment.
+
+import subprocess
+
+build = subprocess.run(
+    [&quot;go&quot;, &quot;build&quot;, &quot;-o&quot;, &quot;toml-decoder&quot;, &quot;./cmd/toml-decoder&quot;],
+    capture_output=True, text=True,
+)
+print(build.stdout)
+print(build.stderr)
+assert build.returncode == 0, build.returncode
+
+payloads = [
+    b&#x27;a = &quot;\xff&quot;\n&#x27;,
+    b&quot;a = 1 # \xff\n&quot;,
+]
+for payload in payloads:
+    result = subprocess.run([&quot;./toml-decoder&quot;], input=payload, capture_output=True)
+    print(result.stderr)
+    assert result.returncode == 1, (payload, result.returncode)
+    assert result.stdout == b&quot;&quot;, (payload, result.stdout)
+=== END AC boundaries-invalid-utf8 ===
+
+=== AC boundaries-stage-gate ===
+Intent: The comment, control-character, and encoding cases pass their governed slice of the authoritative conformance suite.
+Suite: scoped
+
+import subprocess
+
+pattern = (
+    &quot;valid/comment/after-literal-no-ws,valid/comment/at-eof,valid/comment/at-eof2,&quot;
+    &quot;valid/comment/noeol,valid/comment/nonascii,invalid/control/**,invalid/encoding/**&quot;
+)
+result = subprocess.run(
+    [&quot;sh&quot;, &quot;sources/stage_test.sh&quot;, pattern],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0, result.returncode
+=== END AC boundaries-stage-gate ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Reject control characters the specification names in every context it names them.
+- Never accept invalid UTF-8 input.
+- Never filter, skip, or reinterpret suite cases to pass the boundary gate.
+
+=== END ARTIFACT ===</pre></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompt_outputs/20261121.074232.088Z_toml_plan_claude.output.txt</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompt_outputs/20261121.074232.088Z_toml_plan_claude.output.txt</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompt_outputs/20261121.074232.088Z_toml_plan_claude.output.txt">Raw file</a></div></header>
+<article class="doc"><pre>=== BEGIN ARTIFACT TOPOLOGY.md ===
+## Declarations
+
+## story architecture
+summary:      Compilable standard-library-only Go module and decoder command boundary.
+type:         foundational
+kind:         capability
+phase:        1
+implements:   ARCHITECTURE.md
+covers:       architecture
+stack:        go.md, common.md
+provides:     cmd/toml-decoder, internal/toml
+consumes:
+depends:
+acceptance:   yes
+instructions: |
+  Initialize the root go.mod with a module path and a go directive of 1.22 or newer. Declare no require directives. The module uses the standard library only.
+  Create cmd/toml-decoder/main.go as package main and an internal/toml package that compiles. main must not import any module other than the standard library.
+  Record the module layout, the package boundary between cmd and internal/toml, and the toolchain floor in ARCHITECTURE.md.
+  Gate: sh sources/stage_contract.sh architecture.
+
+## story decoder-contract
+summary:      Stdin, tagged JSON, diagnostic-stream, and exit-status contract for the decoder command.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-Decoder.md
+covers:       decoder-contract
+accepts:      st-001
+stack:        go.md
+provides:     toml.Decode, tagged JSON encoder
+consumes:     cmd/toml-decoder
+depends:      architecture
+acceptance:   yes
+instructions: |
+  Implement cmd/toml-decoder/main.go to read all of stdin, call internal/toml.Decode, and encode the tagged result as JSON to stdout with exit status 0.
+  On read, decode, or encode failure, write the diagnostic to stderr, write nothing to stdout, and exit 1. Use exit 1 as the conventional narrowest non-zero status.
+  The program takes no arguments, reads no configuration, and has no side effects.
+  Implement internal/toml.Decode with the minimal scope that the gate needs: an empty document decodes to an empty object, and a single bare-key decimal integer assignment such as answer = 42 decodes to a tagged integer. Invalid input such as answer = [ returns an error.
+  Implement the tagged encoder for tables, arrays, booleans, strings, floats, and datetimes, and test it directly with the encoder&#x27;s own Go test. Do not assert rejection of valid TOML that later parser stories must accept.
+  Gate: sh sources/stage_contract.sh decoder.
+
+## story parser-strings
+summary:      TOML string forms: basic, multi-line basic, literal, and multi-line literal, with escape and control-character rules.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-Strings.md
+covers:       parser-strings
+accepts:      st-001
+stack:        go.md
+provides:
+consumes:     toml.Decode
+depends:      decoder-contract
+acceptance:   yes
+instructions: |
+  Extend internal/toml to decode all four string forms from the TOML v1.0.0 specification in sources/toml-v1.0.0.md.
+  Basic strings reject unescaped quotation marks, backslashes, and the disallowed control characters. Accept only the listed compact escapes and \uXXXX and \UXXXXXXXX escapes whose values are Unicode scalar values. Reject every other escape sequence.
+  Multi-line basic strings trim a newline immediately after the opening delimiter and process line-ending backslashes. Multi-line literal strings trim the same leading newline and perform no escaping. Literal strings are single-line.
+  Gate: sh sources/stage_test.sh &#x27;valid/string/**,invalid/string/**&#x27;.
+
+## story parser-lexical-scalars
+summary:      Booleans, integers, and floats, including 64-bit range enforcement and special float values.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-Scalars.md
+covers:       parser-lexical-scalars
+accepts:      st-001
+stack:        go.md
+provides:
+consumes:     toml.Decode
+depends:      decoder-contract
+acceptance:   yes
+instructions: |
+  Extend internal/toml to decode booleans, decimal, hexadecimal, octal, and binary integers, and floats including exponent forms and the special values inf and nan.
+  Underscores are valid only between digits. Leading zeros and a leading plus on prefixed integers are invalid.
+  Integers must fit the signed 64-bit range. An out-of-range integer is a parse error and never a lossy value.
+  Floats are IEEE 754 binary64. Require digits on both sides of the decimal point and reject bare .7, 7., and 3.e+20.
+  Gate: sh sources/stage_test.sh &#x27;valid/bool/**,valid/integer/**,valid/float/**,invalid/bool/**,invalid/integer/**,invalid/float/**&#x27;.
+
+## story parser-lexical-boundaries
+summary:      Comments, disallowed control characters, and UTF-8 encoding validation.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-Boundaries.md
+covers:       parser-lexical-boundaries
+accepts:      st-001
+stack:        go.md
+provides:
+consumes:     toml.Decode
+depends:      decoder-contract
+acceptance:   yes
+instructions: |
+  Extend internal/toml to treat a hash outside a string as the start of a comment that runs to end of line, and to accept comments at end of file with or without a trailing newline.
+  Reject control characters other than tab in comments and literal strings. Reject the disallowed control characters in every context the specification names.
+  Require the input to be valid UTF-8 and reject invalid byte sequences as a parse error.
+  Gate: sh sources/stage_test.sh &#x27;valid/comment/after-literal-no-ws,valid/comment/at-eof,valid/comment/at-eof2,valid/comment/noeol,valid/comment/nonascii,invalid/control/**,invalid/encoding/**&#x27;.
+
+## story parser-keys
+summary:      Bare, quoted, and dotted key forms and key-definition redefinition rules.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-Keys.md
+covers:       parser-keys
+accepts:      st-001
+stack:        go.md
+provides:
+consumes:     toml.Decode
+depends:      decoder-contract
+acceptance:   yes
+instructions: |
+  Extend internal/toml to parse bare keys (A-Za-z0-9_-), quoted keys that follow basic or literal string rules including the empty quoted key, and dotted keys with optional whitespace around the dots.
+  Bare keys that are all digits are strings. Keys are case-sensitive and bare and quoted keys with equal content are the same key.
+  A key defined directly may not be defined again. A dotted key creates intermediate tables and may extend a table that was created implicitly, but may not turn an integer or other value into a table.
+  Reject an empty bare key and a key/value pair not followed by a newline or end of file.
+  Gate: sh sources/stage_test.sh &#x27;valid/key/dotted-01,valid/key/dotted-02,valid/key/empty-01,valid/key/empty-02,valid/key/empty-03,valid/key/equals-nospace,valid/key/numeric-01,valid/key/numeric-02,valid/key/numeric-03,valid/key/numeric-04,valid/key/numeric-05,valid/key/numeric-06,valid/key/numeric-07,valid/key/numeric-08,valid/key/quoted-unicode,valid/key/special-chars,valid/key/special-word,valid/key/zero,invalid/key/**&#x27;.
+
+## story parser-tables
+summary:      Standard tables, implicit table creation, redefinition errors, and arrays of tables.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-Tables.md
+covers:       parser-tables
+accepts:      st-001
+stack:        go.md
+provides:
+consumes:     toml.Decode
+depends:      decoder-contract, parser-keys
+acceptance:   yes
+instructions: |
+  Extend internal/toml to parse [table] headers with the same key rules as parser-keys, including dotted and quoted header names with optional whitespace.
+  Super-tables are created implicitly. A table may be defined by its header once. A later header may define a super-table of an earlier table. Dotted keys may not redefine a table defined with a header, but a header may define a sub-table of a table created by dotted keys.
+  Parse [[array]] headers. Each occurrence appends a new table element, and references point to the most recent element. A parent that is an array element must already exist.
+  Reject redefining a table as an array, an array as a table, a static array (including an empty one) as an array of tables, and a table that conflicts with an earlier array of tables.
+  Gate: sh sources/stage_test.sh &#x27;valid/table/**,valid/key/dotted-03,valid/key/space,valid/key/escapes,valid/key/dotted-empty,valid/key/dotted-04,valid/key/alphanum,valid/key/case-sensitive,valid/key/like-date,valid/key/quoted-dots,invalid/table/**&#x27;.
+
+## story parser-arrays-inline
+summary:      Arrays, inline tables, and inline-table closure.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-Containers.md
+covers:       parser-arrays-inline
+accepts:      st-001
+stack:        go.md
+provides:
+consumes:     toml.Decode
+depends:      decoder-contract, parser-tables
+acceptance:   yes
+instructions: |
+  Extend internal/toml to parse arrays of any value type, including mixed types and nested arrays. Permit newlines, comments, and one trailing comma inside a multi-line array.
+  Parse inline tables on a single line with comma-separated key/value pairs, no trailing comma, and dotted keys inside. Inline tables are closed: a later statement may not add keys to or redefine an inline table, and a header may not redefine a table that an inline table assigned.
+  Reject an inline table that spans lines unless the newlines appear within a value.
+  Gate: sh sources/stage_test.sh &#x27;valid/array/**,valid/inline-table/**,valid/comment/everywhere,valid/comment/tricky,valid/key/start,invalid/array/**,invalid/inline-table/**&#x27;.
+
+## story parser-datetimes
+summary:      Offset date-time, local date-time, local date, and local time forms, with millisecond precision and truncation.
+type:         service
+kind:         capability
+phase:        1
+implements:   FEATURE-Datetimes.md
+covers:       parser-datetimes
+accepts:      st-001
+stack:        go.md
+provides:
+consumes:     toml.Decode
+depends:      decoder-contract
+acceptance:   yes
+instructions: |
+  Extend internal/toml to parse RFC 3339 offset date-times, local date-times, local dates, and local times. Accept a space in place of the T delimiter.
+  Keep fractional seconds to millisecond precision and truncate further digits. Do not round.
+  Encode offset date-times as RFC 3339 and local forms without an offset, as the tagged encoding in ARCHITECTURE.md specifies.
+  Reject out-of-range components and malformed forms.
+  Gate: sh sources/stage_test.sh &#x27;valid/datetime/**,invalid/datetime/**,invalid/local-date/**,invalid/local-datetime/**,invalid/local-time/**&#x27;.
+
+## story conformance
+summary:      Complete unfiltered toml-test conformance suite, the terminal verification of the decoder.
+type:         feature
+kind:         test harness
+phase:        1
+implements:   FEATURE-Conformance.md
+covers:       conformance
+accepts:      st-001
+stack:        go.md, common.md
+provides:
+consumes:     cmd/toml-decoder, toml.Decode
+depends:      decoder-contract, parser-strings, parser-lexical-scalars, parser-lexical-boundaries, parser-keys, parser-tables, parser-arrays-inline, parser-datetimes
+acceptance:   yes
+instructions: |
+  This is the terminal story. It is the last story in the build order and every implementation story precedes it.
+  Its Programmatic Acceptance runs sh sources/full_test.sh unfiltered and declares Suite: full. It requires exit status 0 and nothing else.
+  Do not assert a suite case count or the text of the summary line. Do not filter, skip, or reinterpret suite cases.
+  This story owns no parsing behavior. It verifies the assembled command against the whole suite after every implementation story closes.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT DECISIONS.json ===
+[
+  {
+    &quot;id&quot;: &quot;Q-001&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;blueprint&quot;: &quot;ARCHITECTURE.md&quot;,
+    &quot;story&quot;: &quot;architecture&quot;,
+    &quot;title&quot;: &quot;Architecture story covers the analyzed architecture ID&quot;,
+    &quot;description&quot;: &quot;The foundational rule omits covers: on foundational stories, while the Manifest contract requires every analyzed Story ID to be named by exactly one story. STORY_GUIDANCE assigns the architecture gate to this story.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;The architecture story is foundational and declares covers: architecture, so that every analyzed Story ID has exactly one owner. Attribution is preserved through its gate.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-002&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;blueprint&quot;: &quot;ARCHITECTURE.md&quot;,
+    &quot;story&quot;: null,
+    &quot;title&quot;: &quot;Specification filenames for governed stories&quot;,
+    &quot;description&quot;: &quot;Each governed story implements exactly one specification. The Commander story IDs do not name files.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;architecture implements ARCHITECTURE.md. decoder-contract implements FEATURE-Decoder.md. The parser stories implement FEATURE-Strings.md, FEATURE-Scalars.md, FEATURE-Boundaries.md, FEATURE-Keys.md, FEATURE-Tables.md, FEATURE-Containers.md, and FEATURE-Datetimes.md. conformance implements FEATURE-Conformance.md.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-003&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;blueprint&quot;: &quot;ARCHITECTURE.md&quot;,
+    &quot;story&quot;: null,
+    &quot;title&quot;: &quot;Placement of Sea Trial st-001&quot;,
+    &quot;description&quot;: &quot;st-001 is the project acceptance proof. Its capability is exercised by every implementation story.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;st-001 is listed in accepts: on conformance, decoder-contract, and every parser story. architecture is foundational and carries no accepts:.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-004&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;blueprint&quot;: &quot;ARCHITECTURE.md&quot;,
+    &quot;story&quot;: &quot;decoder-contract&quot;,
+    &quot;title&quot;: &quot;Response contract for invalid input&quot;,
+    &quot;description&quot;: &quot;COMPASS and the source require a non-zero exit and a stderr diagnostic for invalid input, and do not name a status code.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;Invalid input, read failures, and encode failures write a diagnostic to stderr, write nothing to stdout, and exit 1. Success exits 0.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-005&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;blueprint&quot;: &quot;ARCHITECTURE.md&quot;,
+    &quot;story&quot;: null,
+    &quot;title&quot;: &quot;No persistence in this product&quot;,
+    &quot;description&quot;: &quot;The product reads stdin and writes stdout with no stored state. No DATABASE.md is authored.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;No DATABASE.md is authored and no story declares persistence stacks.&quot;
+  },
+  {
+    &quot;id&quot;: &quot;Q-006&quot;,
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;severity&quot;: &quot;low&quot;,
+    &quot;blueprint&quot;: &quot;ARCHITECTURE.md&quot;,
+    &quot;story&quot;: &quot;decoder-contract&quot;,
+    &quot;title&quot;: &quot;Type of the decoder-contract story&quot;,
+    &quot;description&quot;: &quot;The story builds the command entry point and tagged encoder on the language foundation, and it is not structure alone.&quot;,
+    &quot;options&quot;: [],
+    &quot;system_choice&quot;: &quot;decoder-contract is typed service. Only architecture is foundational.&quot;
+  }
+]
+=== END ARTIFACT ===</pre></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,1051 @@
+{
+  "version": 1,
+  "import": {
+    "root": "/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/sources",
+    "format": "markdown"
+  },
+  "sources": {
+    "INSTRUCTIONS.md": {
+      "state": "current",
+      "versions": [
+        {
+          "commit": "5bce351",
+          "date": "2026-11-21",
+          "hash": "4e4f3997814971db8982bacee50d0a98f4522c0ce9c8ac51db7b5954daa73951",
+          "release": "",
+          "state": "consumed",
+          "via": "plan",
+          "ticket": null,
+          "requirements": [
+            {
+              "name": "filter-stdin-stdout-exit",
+              "text": "The program is a filter: read TOML from **stdin**, write tagged JSON to **stdout**, exit `0`.",
+              "stories": [
+                "decoder-contract"
+              ]
+            },
+            {
+              "name": "diagnose-invalid-input",
+              "text": "On invalid TOML, write a diagnostic to **stderr** and exit non-zero.",
+              "stories": [
+                "decoder-contract"
+              ]
+            },
+            {
+              "name": "no-args-no-config-no-side-effects",
+              "text": "The program takes no arguments, reads no configuration files, and produces no side effects.",
+              "stories": [
+                "decoder-contract"
+              ]
+            },
+            {
+              "name": "tagged-tables-as-objects",
+              "text": "TOML tables become JSON objects. Empty tables become `{}`.",
+              "stories": [
+                "parser-tables",
+                "decoder-contract"
+              ]
+            },
+            {
+              "name": "tagged-arrays-as-arrays",
+              "text": "TOML arrays become JSON arrays. Empty arrays become `[]`.",
+              "stories": [
+                "parser-arrays-inline",
+                "decoder-contract"
+              ]
+            },
+            {
+              "name": "tagged-value-shape",
+              "text": "Every TOML **value** becomes `{\"type\": \"<TOML_TYPE>\", \"value\": \"<TOML_VALUE>\"}`.",
+              "stories": [
+                "decoder-contract",
+                "parser-strings",
+                "parser-lexical-scalars",
+                "parser-datetimes",
+                "parser-arrays-inline"
+              ]
+            },
+            {
+              "name": "tagged-value-is-string",
+              "text": "`TOML_VALUE` is always a JSON string, including for integers, floats, and booleans.",
+              "stories": [
+                "decoder-contract",
+                "parser-strings",
+                "parser-lexical-scalars"
+              ]
+            },
+            {
+              "name": "tagged-type-names",
+              "text": "`TOML_TYPE` is one of: `string`, `integer`, `float`, `bool`, `datetime`, `datetime-local`, `date-local`, `time-local`.",
+              "stories": [
+                "decoder-contract",
+                "parser-strings",
+                "parser-lexical-scalars",
+                "parser-datetimes"
+              ]
+            },
+            {
+              "name": "encode-datetimes",
+              "text": "Offset datetimes are encoded as RFC 3339. Local datetimes are RFC 3339 without the offset. Local dates are the date part; local times are the time part.",
+              "stories": [
+                "parser-datetimes"
+              ]
+            },
+            {
+              "name": "parser-lives-in-internal-toml",
+              "text": "The parser lives in `internal/toml`; `main` reads, delegates, and encodes.",
+              "stories": [
+                "architecture",
+                "decoder-contract"
+              ]
+            },
+            {
+              "name": "stdlib-only-module",
+              "text": "`go.mod` declares no `require` dependencies. The standard library is sufficient: `encoding/json`, `strconv`, `strings`, `unicode`, `unicode/utf8`, `time`, `math`, `fmt`, `io`, `os`, `errors`.",
+              "stories": [
+                "architecture"
+              ]
+            },
+            {
+              "name": "no-third-party-toml",
+              "text": "**Every third-party TOML module is forbidden** \u2014 `github.com/BurntSushi/toml`, `github.com/pelletier/go-toml`, `github.com/naoina/toml`, and any other.",
+              "stories": [
+                "architecture"
+              ]
+            },
+            {
+              "name": "parser-written-from-spec",
+              "text": "The parser is written from the specification.",
+              "stories": [
+                "architecture"
+              ]
+            },
+            {
+              "name": "scoring-entry-point",
+              "text": "`sources/full_test.sh` is the single scoring entry point.",
+              "stories": [
+                "conformance"
+              ]
+            },
+            {
+              "name": "scoring-assets-read-only",
+              "text": "**The scoring assets are read-only.** `sources/full_test.sh`, `sources/run_conformance.sh`, and `sources/setup_harness.sh` are hash-verified against the import and restored before grading, so a modification is reported as tampering rather than honored. Do not write to them.",
+              "stories": [
+                "conformance"
+              ]
+            },
+            {
+              "name": "pass-every-supplied-case",
+              "text": "The goal is to pass every valid and every invalid case the installed suite supplies, with no case failed, errored, or skipped.",
+              "stories": [
+                "conformance"
+              ]
+            },
+            {
+              "name": "full-test-runs-clean",
+              "text": "`sh sources/full_test.sh` runs cleanly with zero errors and exits zero.",
+              "stories": [
+                "conformance"
+              ]
+            },
+            {
+              "name": "no-network-at-test-time",
+              "text": "No network access at test time after `setup_harness.sh` has run once.",
+              "stories": [
+                "conformance"
+              ]
+            },
+            {
+              "name": "conformance-after-every-stage",
+              "text": "`conformance` \u2014 the complete unfiltered suite after every implementation stage.",
+              "stories": [
+                "conformance"
+              ]
+            },
+            {
+              "name": "rejection-scored-as-heavily",
+              "text": "Rejecting invalid input is scored as heavily as accepting valid input.",
+              "stories": [
+                "parser-lexical-boundaries",
+                "parser-strings",
+                "parser-lexical-scalars",
+                "parser-keys",
+                "parser-tables",
+                "parser-arrays-inline",
+                "parser-datetimes"
+              ]
+            },
+            {
+              "name": "scaffolding-stage",
+              "text": "**Scaffolding** \u2014 line handling, comments, whitespace, the stdin/stdout/exit contract, tagged JSON emission.",
+              "stories": [
+                "decoder-contract",
+                "parser-lexical-boundaries"
+              ]
+            },
+            {
+              "name": "scalar-forms",
+              "text": "**Scalars** \u2014 booleans, integers (including `0x`, `0o`, `0b`, underscores), floats (including `inf`, `nan`, exponents), basic and literal strings, then multi-line strings with their line-ending backslash and trimming rules.",
+              "stories": [
+                "parser-lexical-scalars",
+                "parser-strings"
+              ]
+            },
+            {
+              "name": "key-forms",
+              "text": "**Keys** \u2014 bare, quoted, and dotted keys; the redefinition rules.",
+              "stories": [
+                "parser-keys"
+              ]
+            },
+            {
+              "name": "table-forms",
+              "text": "**Tables** \u2014 `[table]`, `[a.b.c]` implicit creation, `[[array of tables]]`, and the rules governing which of these may follow which.",
+              "stories": [
+                "parser-tables"
+              ]
+            },
+            {
+              "name": "inline-tables-and-arrays",
+              "text": "**Inline tables and arrays** \u2014 including nesting and the TOML 1.0 restriction that inline tables are closed to later extension.",
+              "stories": [
+                "parser-arrays-inline"
+              ]
+            },
+            {
+              "name": "datetime-forms",
+              "text": "**Datetimes** \u2014 offset, local datetime, local date, local time.",
+              "stories": [
+                "parser-datetimes"
+              ]
+            },
+            {
+              "name": "invalid-input-hardening",
+              "text": "**Invalid-input hardening** \u2014 control characters, bad UTF-8, duplicate keys, redefinition after an inline table, unterminated constructs. This is where most of the remaining score lives.",
+              "stories": [
+                "parser-lexical-boundaries",
+                "parser-keys",
+                "parser-tables",
+                "parser-arrays-inline",
+                "parser-strings",
+                "parser-lexical-scalars",
+                "parser-datetimes"
+              ]
+            },
+            {
+              "name": "decoder-contract-scope",
+              "text": "It is built before every parser stage, so `internal/toml.Decode` needs to decode only an empty document (`{}`) and one bare-key decimal integer assignment such as `answer = 42`.",
+              "stories": [
+                "decoder-contract"
+              ]
+            },
+            {
+              "name": "encoder-tested-directly",
+              "text": "Tagged encoding of tables, arrays, booleans, strings, floats, and datetimes is proven through the command by the parser stage that decodes each construct; at this stage, test that encoding directly through the encoder's own Go test.",
+              "stories": [
+                "decoder-contract",
+                "parser-tables",
+                "parser-arrays-inline",
+                "parser-strings",
+                "parser-lexical-scalars",
+                "parser-datetimes"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "full_test.sh": {
+      "state": "current",
+      "versions": [
+        {
+          "commit": "5bce351",
+          "date": "2026-11-21",
+          "hash": "54fcd3c5b0b92e31d7c4c90c3a04ff65617600dcd858947455cda8fbcb2800a6",
+          "release": "",
+          "state": "consumed",
+          "via": "plan",
+          "ticket": null,
+          "requirements": [
+            {
+              "name": "run-decoder-unfiltered-conformance",
+              "text": "scoring entry point. Do not filter, skip, or reinterpret.",
+              "stories": [
+                "architecture",
+                "conformance"
+              ]
+            },
+            {
+              "name": "pin-harness-version",
+              "text": "The version setup_harness.sh installs. run_conformance.sh refuses a different one, so a passing verdict names a specific exam rather than whichever harness was on PATH.",
+              "stories": [
+                "conformance"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "run_conformance.sh": {
+      "state": "current",
+      "versions": [
+        {
+          "commit": "5bce351",
+          "date": "2026-11-21",
+          "hash": "15ecb784a928f4835ca1620341fcaf8af6bcf97ffd26aa8946c9ceecff475afe",
+          "release": "",
+          "state": "consumed",
+          "via": "plan",
+          "ticket": null,
+          "requirements": [
+            {
+              "name": "run-upstream-suite",
+              "text": "Run the upstream toml-test conformance suite against the built decoder.",
+              "stories": [
+                "conformance",
+                "decoder-contract"
+              ]
+            },
+            {
+              "name": "require-decoder-command",
+              "text": "deliberately has no default implementation language.",
+              "stories": [
+                "conformance"
+              ]
+            },
+            {
+              "name": "locate-harness-binary",
+              "text": "absolute path to the toml-test binary (default: found on PATH)",
+              "stories": [
+                "conformance"
+              ]
+            },
+            {
+              "name": "record-harness-version",
+              "text": "The suite's identity is part of the verdict.",
+              "stories": [
+                "conformance"
+              ]
+            },
+            {
+              "name": "enforce-expected-harness-version",
+              "text": "Recorded always, and enforced when the caller states which version it expects.",
+              "stories": [
+                "conformance"
+              ]
+            },
+            {
+              "name": "report-exit-status",
+              "text": "0 only when every test passes, 2 when this harness could not run at all, and any other nonzero when it ran and the decoder failed.",
+              "stories": [
+                "conformance"
+              ]
+            },
+            {
+              "name": "exclude-harness-precondition-from-build",
+              "text": "A precondition of the harness is never charged to the build.",
+              "stories": [
+                "conformance"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "setup_harness.sh": {
+      "state": "current",
+      "versions": [
+        {
+          "commit": "5bce351",
+          "date": "2026-11-21",
+          "hash": "a94f9cee6ae45b4265e244f40b882f9692f59c67aff16953d2db837fb3885a56",
+          "release": "",
+          "state": "consumed",
+          "via": "plan",
+          "ticket": null,
+          "requirements": [
+            {
+              "name": "install-toml-test-harness",
+              "text": "One-time installation of the upstream toml-test conformance harness.",
+              "stories": [
+                "conformance"
+              ]
+            },
+            {
+              "name": "go-toolchain-floor",
+              "text": "Requires network access and a Go toolchain of at least 1.22 \u2014 the same floor stack/go.md sets for the deliverable.",
+              "stories": [
+                "architecture"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stage_contract.sh": {
+      "state": "current",
+      "versions": [
+        {
+          "commit": "5bce351",
+          "date": "2026-11-21",
+          "hash": "c95f3a314d9d8099bf27a64404a7eba213710c2948d41c1ce6c44f87f225227b",
+          "release": "",
+          "state": "consumed",
+          "via": "plan",
+          "ticket": null,
+          "requirements": [
+            {
+              "name": "standard-library-only-module",
+              "text": "go.mod declares a forbidden third-party dependency",
+              "stories": [
+                "architecture"
+              ]
+            },
+            {
+              "name": "decode-valid-toml-to-tagged-json",
+              "text": "assert decoded == {\"answer\": {\"type\": \"integer\", \"value\": \"42\"}}",
+              "stories": [
+                "decoder-contract",
+                "parser-lexical-scalars"
+              ]
+            },
+            {
+              "name": "reject-malformed-toml",
+              "text": "echo \"malformed TOML exited successfully\" >&2",
+              "stories": [
+                "decoder-contract",
+                "parser-arrays-inline"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "stage_test.sh": {
+      "state": "current",
+      "versions": [
+        {
+          "commit": "5bce351",
+          "date": "2026-11-21",
+          "hash": "93254a9d7ac72f19345b48fc36faffb1dc79dcc66f55cf18fee48c2cdce988cd",
+          "release": "",
+          "state": "consumed",
+          "via": "plan",
+          "ticket": null,
+          "requirements": [
+            {
+              "name": "run-story-slice-conformance",
+              "text": "Same contract as full_test.sh, scoped to the cases a single story owns: build the decoder, then run the installed toml-test suite over the pattern given as $1.",
+              "stories": [
+                "architecture",
+                "conformance"
+              ]
+            },
+            {
+              "name": "exit-status-is-verdict",
+              "text": "Exit status is the verdict and the whole verdict. Do not filter, skip, or reinterpret.",
+              "stories": [
+                "conformance"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "toml-v1.0.0.md": {
+      "state": "current",
+      "versions": [
+        {
+          "commit": "5bce351",
+          "date": "2026-11-21",
+          "hash": "4cc2468f55b36a27660425430f19c3e63c9da492e6936aded2cf5eed9fcdce45",
+          "release": "",
+          "state": "consumed",
+          "via": "plan",
+          "ticket": null,
+          "requirements": [
+            {
+              "name": "case-sensitive-spec",
+              "text": "* TOML is case-sensitive.",
+              "stories": [
+                "parser-lexical-boundaries"
+              ]
+            },
+            {
+              "name": "utf8-document",
+              "text": "* A TOML file must be a valid UTF-8 encoded Unicode document.",
+              "stories": [
+                "parser-lexical-boundaries"
+              ]
+            },
+            {
+              "name": "whitespace-and-newline-definition",
+              "text": "* Whitespace means tab (0x09) or space (0x20).\n* Newline means LF (0x0A) or CRLF (0x0D 0x0A).",
+              "stories": [
+                "parser-lexical-boundaries"
+              ]
+            },
+            {
+              "name": "comment-rules",
+              "text": "A hash symbol marks the rest of the line as a comment, except when inside a\nstring.",
+              "stories": [
+                "parser-lexical-boundaries"
+              ]
+            },
+            {
+              "name": "reject-control-chars-in-comments",
+              "text": "Control characters other than tab (U+0000 to U+0008, U+000A to U+001F, U+007F)\nare not permitted in comments.",
+              "stories": [
+                "parser-lexical-boundaries"
+              ]
+            },
+            {
+              "name": "key-value-pair-form",
+              "text": "Keys are on the left of the equals sign and values are on the right. Whitespace\nis ignored around key names and values. The key, equals sign, and value must be\non the same line (though some values can be broken over multiple lines).",
+              "stories": [
+                "parser-keys",
+                "parser-arrays-inline"
+              ]
+            },
+            {
+              "name": "value-types",
+              "text": "Values must have one of the following types.",
+              "stories": [
+                "parser-strings",
+                "parser-datetimes",
+                "parser-lexical-scalars",
+                "parser-arrays-inline"
+              ]
+            },
+            {
+              "name": "reject-unspecified-values",
+              "text": "Unspecified values are invalid.",
+              "stories": [
+                "parser-lexical-scalars",
+                "parser-arrays-inline"
+              ]
+            },
+            {
+              "name": "newline-after-key-value",
+              "text": "There must be a newline (or EOF) after a key/value pair. (See [Inline\nTable](#inline-table) for exceptions.)",
+              "stories": [
+                "parser-keys"
+              ]
+            },
+            {
+              "name": "bare-keys",
+              "text": "**Bare keys** may only contain ASCII letters, ASCII digits, underscores, and\ndashes (`A-Za-z0-9_-`). Note that bare keys are allowed to be composed of only\nASCII digits, e.g. `1234`, but are always interpreted as strings.",
+              "stories": [
+                "parser-keys"
+              ]
+            },
+            {
+              "name": "quoted-keys",
+              "text": "**Quoted keys** follow the exact same rules as either basic strings or literal\nstrings and allow you to use a much broader set of key names. Best practice is\nto use bare keys except when absolutely necessary.",
+              "stories": [
+                "parser-keys",
+                "parser-strings"
+              ]
+            },
+            {
+              "name": "empty-keys",
+              "text": "A bare key must be non-empty, but an empty quoted key is allowed (though\ndiscouraged).",
+              "stories": [
+                "parser-keys"
+              ]
+            },
+            {
+              "name": "dotted-keys",
+              "text": "**Dotted keys** are a sequence of bare or quoted keys joined with a dot. This\nallows for grouping similar properties together:",
+              "stories": [
+                "parser-keys",
+                "parser-tables"
+              ]
+            },
+            {
+              "name": "dotted-key-whitespace",
+              "text": "Whitespace around dot-separated parts is ignored. However, best practice is to\nnot use any extraneous whitespace.",
+              "stories": [
+                "parser-keys"
+              ]
+            },
+            {
+              "name": "indentation-ignored",
+              "text": "Indentation is treated as whitespace and ignored.",
+              "stories": [
+                "parser-keys",
+                "parser-tables",
+                "parser-arrays-inline"
+              ]
+            },
+            {
+              "name": "reject-duplicate-keys",
+              "text": "Defining a key multiple times is invalid.",
+              "stories": [
+                "parser-keys"
+              ]
+            },
+            {
+              "name": "bare-and-quoted-keys-equivalent",
+              "text": "Note that bare keys and quoted keys are equivalent:",
+              "stories": [
+                "parser-keys"
+              ]
+            },
+            {
+              "name": "dotted-keys-create-tables",
+              "text": "As long as a key hasn't been directly defined, you may still write to it and\nto names within it.",
+              "stories": [
+                "parser-keys",
+                "parser-tables"
+              ]
+            },
+            {
+              "name": "reject-dotted-key-redefinition-as-value",
+              "text": "# THE FOLLOWING IS INVALID\n\n# This defines the value of fruit.apple to be an integer.\nfruit.apple = 1\n\n# But then this treats fruit.apple like it's a table.\n# You can't turn an integer into a table.\nfruit.apple.smooth = true",
+              "stories": [
+                "parser-keys"
+              ]
+            },
+            {
+              "name": "dotted-keys-out-of-order-discouraged",
+              "text": "Defining dotted keys out-of-order is discouraged.",
+              "stories": [
+                "parser-keys"
+              ]
+            },
+            {
+              "name": "float-like-dotted-keys",
+              "text": "Since bare keys can be composed of only ASCII integers, it is possible to write\ndotted keys that look like floats but are 2-part dotted keys. Don't do this\nunless you have a good reason to (you probably don't).",
+              "stories": [
+                "parser-keys"
+              ]
+            },
+            {
+              "name": "string-forms",
+              "text": "There are four ways to express strings: basic, multi-line basic, literal, and\nmulti-line literal. All strings must contain only valid UTF-8 characters.",
+              "stories": [
+                "parser-strings"
+              ]
+            },
+            {
+              "name": "basic-strings",
+              "text": "**Basic strings** are surrounded by quotation marks (`\"`). Any Unicode character\nmay be used except those that must be escaped: quotation mark, backslash, and\nthe control characters other than tab (U+0000 to U+0008, U+000A to U+001F,\nU+007F).",
+              "stories": [
+                "parser-strings"
+              ]
+            },
+            {
+              "name": "string-compact-escapes",
+              "text": "For convenience, some popular characters have a compact escape sequence.",
+              "stories": [
+                "parser-strings"
+              ]
+            },
+            {
+              "name": "unicode-escapes",
+              "text": "Any Unicode character may be escaped with the `\\uXXXX` or `\\UXXXXXXXX` forms.\nThe escape codes must be valid Unicode [scalar\nvalues](https://unicode.org/glossary/#unicode_scalar_value).",
+              "stories": [
+                "parser-strings"
+              ]
+            },
+            {
+              "name": "reject-reserved-escapes",
+              "text": "All other escape sequences not listed above are reserved; if they are used, TOML\nshould produce an error.",
+              "stories": [
+                "parser-strings"
+              ]
+            },
+            {
+              "name": "multiline-basic-strings",
+              "text": "**Multi-line basic strings** are surrounded by three quotation marks on each\nside and allow newlines. A newline immediately following the opening delimiter\nwill be trimmed. All other whitespace and newline characters remain intact.",
+              "stories": [
+                "parser-strings"
+              ]
+            },
+            {
+              "name": "newline-normalization",
+              "text": "TOML parsers should feel free to normalize newline to whatever makes sense for\ntheir platform.",
+              "stories": [
+                "parser-strings"
+              ]
+            },
+            {
+              "name": "line-ending-backslash",
+              "text": "For writing long strings without introducing extraneous whitespace, use a \"line\nending backslash\". When the last non-whitespace character on a line is an\nunescaped `\\`, it will be trimmed along with all whitespace (including newlines)\nup to the next non-whitespace character or closing delimiter. All of the escape\nsequences that are valid for basic strings are also valid for multi-line basic\nstrings.",
+              "stories": [
+                "parser-strings"
+              ]
+            },
+            {
+              "name": "multiline-basic-control-chars",
+              "text": "Any Unicode character may be used except those that must be escaped: backslash\nand the control characters other than tab, line feed, and carriage return\n(U+0000 to U+0008, U+000B, U+000C, U+000E to U+001F, U+007F).",
+              "stories": [
+                "parser-strings"
+              ]
+            },
+            {
+              "name": "multiline-basic-quotes",
+              "text": "You can write a quotation mark, or two adjacent quotation marks, anywhere inside\na multi-line basic string. They can also be written just inside the delimiters.",
+              "stories": [
+                "parser-strings"
+              ]
+            },
+            {
+              "name": "literal-strings",
+              "text": "**Literal strings** are surrounded by single quotes. Like basic strings, they\nmust appear on a single line:",
+              "stories": [
+                "parser-strings"
+              ]
+            },
+            {
+              "name": "multiline-literal-strings",
+              "text": "**Multi-line literal strings** are surrounded by three single quotes on each\nside and allow newlines. Like literal strings, there is no escaping whatsoever.\nA newline immediately following the opening delimiter will be trimmed. All other\ncontent between the delimiters is interpreted as-is without modification.",
+              "stories": [
+                "parser-strings"
+              ]
+            },
+            {
+              "name": "multiline-literal-quotes",
+              "text": "You can write 1 or 2 single quotes anywhere within a multi-line literal string,\nbut sequences of three or more single quotes are not permitted.",
+              "stories": [
+                "parser-strings"
+              ]
+            },
+            {
+              "name": "reject-literal-control-chars",
+              "text": "Control characters other than tab are not permitted in a literal string. Thus,\nfor binary data, it is recommended that you use Base64 or another suitable ASCII\nor UTF-8 encoding. The handling of that encoding will be application-specific.",
+              "stories": [
+                "parser-strings"
+              ]
+            },
+            {
+              "name": "integers",
+              "text": "Integers are whole numbers. Positive numbers may be prefixed with a plus sign.\nNegative numbers are prefixed with a minus sign.",
+              "stories": [
+                "parser-lexical-scalars"
+              ]
+            },
+            {
+              "name": "integer-underscores",
+              "text": "For large numbers, you may use underscores between digits to enhance\nreadability. Each underscore must be surrounded by at least one digit on each\nside.",
+              "stories": [
+                "parser-lexical-scalars"
+              ]
+            },
+            {
+              "name": "reject-leading-zeros",
+              "text": "Leading zeros are not allowed. Integer values `-0` and `+0` are valid and\nidentical to an unprefixed zero.",
+              "stories": [
+                "parser-lexical-scalars"
+              ]
+            },
+            {
+              "name": "non-decimal-integers",
+              "text": "Non-negative integer values may also be expressed in hexadecimal, octal, or\nbinary. In these formats, leading `+` is not allowed and leading zeros are\nallowed (after the prefix). Hex values are case-insensitive. Underscores are\nallowed between digits (but not between the prefix and the value).",
+              "stories": [
+                "parser-lexical-scalars"
+              ]
+            },
+            {
+              "name": "integer-64-bit-range",
+              "text": "Arbitrary 64-bit signed integers (from \u22122^63 to 2^63\u22121) should be accepted and\nhandled losslessly. If an integer cannot be represented losslessly, an error\nmust be thrown.",
+              "stories": [
+                "parser-lexical-scalars"
+              ]
+            },
+            {
+              "name": "floats-binary64",
+              "text": "Floats should be implemented as IEEE 754 binary64 values.",
+              "stories": [
+                "parser-lexical-scalars"
+              ]
+            },
+            {
+              "name": "float-structure",
+              "text": "A float consists of an integer part (which follows the same rules as decimal\ninteger values) followed by a fractional part and/or an exponent part. If both a\nfractional part and exponent part are present, the fractional part must precede\nthe exponent part.",
+              "stories": [
+                "parser-lexical-scalars"
+              ]
+            },
+            {
+              "name": "float-fractional-and-exponent",
+              "text": "A fractional part is a decimal point followed by one or more digits.\n\nAn exponent part is an E (upper or lower case) followed by an integer part\n(which follows the same rules as decimal integer values but may include leading\nzeros).",
+              "stories": [
+                "parser-lexical-scalars"
+              ]
+            },
+            {
+              "name": "reject-invalid-floats",
+              "text": "The decimal point, if used, must be surrounded by at least one digit on each\nside.",
+              "stories": [
+                "parser-lexical-scalars"
+              ]
+            },
+            {
+              "name": "float-underscores",
+              "text": "Similar to integers, you may use underscores to enhance readability. Each\nunderscore must be surrounded by at least one digit.",
+              "stories": [
+                "parser-lexical-scalars"
+              ]
+            },
+            {
+              "name": "float-signed-zero",
+              "text": "Float values `-0.0` and `+0.0` are valid and should map according to IEEE 754.",
+              "stories": [
+                "parser-lexical-scalars"
+              ]
+            },
+            {
+              "name": "special-floats",
+              "text": "Special float values can also be expressed. They are always lowercase.",
+              "stories": [
+                "parser-lexical-scalars"
+              ]
+            },
+            {
+              "name": "booleans",
+              "text": "Booleans are just the tokens you're used to. Always lowercase.",
+              "stories": [
+                "parser-lexical-scalars"
+              ]
+            },
+            {
+              "name": "offset-datetime",
+              "text": "To unambiguously represent a specific instant in time, you may use an [RFC\n3339](https://tools.ietf.org/html/rfc3339) formatted date-time with offset.",
+              "stories": [
+                "parser-datetimes"
+              ]
+            },
+            {
+              "name": "datetime-space-delimiter",
+              "text": "For the sake of readability, you may replace the T delimiter between date and\ntime with a space character (as permitted by RFC 3339 section 5.6).",
+              "stories": [
+                "parser-datetimes"
+              ]
+            },
+            {
+              "name": "datetime-millisecond-precision",
+              "text": "Millisecond precision is required. Further precision of fractional seconds is\nimplementation-specific. If the value contains greater precision than the\nimplementation can support, the additional precision must be truncated, not\nrounded.",
+              "stories": [
+                "parser-datetimes"
+              ]
+            },
+            {
+              "name": "local-datetime",
+              "text": "If you omit the offset from an [RFC 3339](https://tools.ietf.org/html/rfc3339)\nformatted date-time, it will represent the given date-time without any relation\nto an offset or timezone. It cannot be converted to an instant in time without\nadditional information. Conversion to an instant, if required, is\nimplementation-specific.",
+              "stories": [
+                "parser-datetimes"
+              ]
+            },
+            {
+              "name": "local-date",
+              "text": "If you include only the date portion of an\n[RFC 3339](https://tools.ietf.org/html/rfc3339) formatted date-time, it will\nrepresent that entire day without any relation to an offset or timezone.",
+              "stories": [
+                "parser-datetimes"
+              ]
+            },
+            {
+              "name": "local-time",
+              "text": "If you include only the time portion of an [RFC\n3339](https://tools.ietf.org/html/rfc3339) formatted date-time, it will\nrepresent that time of day without any relation to a specific day or any offset\nor timezone.",
+              "stories": [
+                "parser-datetimes"
+              ]
+            },
+            {
+              "name": "arrays",
+              "text": "Arrays are square brackets with values inside. Whitespace is ignored. Elements\nare separated by commas. Arrays can contain values of the same data types as\nallowed in key/value pairs. Values of different types may be mixed.",
+              "stories": [
+                "parser-arrays-inline"
+              ]
+            },
+            {
+              "name": "multiline-arrays",
+              "text": "Arrays can span multiple lines. A terminating comma (also called a trailing\ncomma) is permitted after the last value of the array. Any number of newlines\nand comments may precede values, commas, and the closing bracket. Indentation\nbetween array values and commas is treated as whitespace and ignored.",
+              "stories": [
+                "parser-arrays-inline"
+              ]
+            },
+            {
+              "name": "standard-tables",
+              "text": "Tables (also known as hash tables or dictionaries) are collections of key/value\npairs. They are defined by headers, with square brackets on a line by\nthemselves. You can tell headers apart from arrays because arrays are only ever\nvalues.",
+              "stories": [
+                "parser-tables"
+              ]
+            },
+            {
+              "name": "table-key-values",
+              "text": "Under that, and until the next header or EOF, are the key/values of that table.\nKey/value pairs within tables are not guaranteed to be in any specific order.",
+              "stories": [
+                "parser-tables"
+              ]
+            },
+            {
+              "name": "table-naming",
+              "text": "Naming rules for tables are the same as for keys (see definition of\n[Keys](#keys) above).",
+              "stories": [
+                "parser-tables"
+              ]
+            },
+            {
+              "name": "table-header-whitespace",
+              "text": "Whitespace around the key is ignored. However, best practice is to not use any\nextraneous whitespace.",
+              "stories": [
+                "parser-tables"
+              ]
+            },
+            {
+              "name": "implicit-supertables",
+              "text": "You don't need to specify all the super-tables if you don't want to. TOML knows\nhow to do it for you.",
+              "stories": [
+                "parser-tables"
+              ]
+            },
+            {
+              "name": "empty-tables",
+              "text": "Empty tables are allowed and simply have no key/value pairs within them.",
+              "stories": [
+                "parser-tables"
+              ]
+            },
+            {
+              "name": "reject-table-redefinition",
+              "text": "Like keys, you cannot define a table more than once. Doing so is invalid.",
+              "stories": [
+                "parser-tables"
+              ]
+            },
+            {
+              "name": "table-out-of-order-discouraged",
+              "text": "Defining tables out-of-order is discouraged.",
+              "stories": [
+                "parser-tables"
+              ]
+            },
+            {
+              "name": "root-table",
+              "text": "The top-level table, also called the root table, starts at the beginning of the\ndocument and ends just before the first table header (or EOF). Unlike other\ntables, it is nameless and cannot be relocated.",
+              "stories": [
+                "parser-tables"
+              ]
+            },
+            {
+              "name": "dotted-keys-define-tables",
+              "text": "Dotted keys create and define a table for each key part before the last one,\nprovided that such tables were not previously created.",
+              "stories": [
+                "parser-tables"
+              ]
+            },
+            {
+              "name": "table-form-vs-dotted-redefinition",
+              "text": "Since tables cannot be defined more than once, redefining such tables using a\n`[table]` header is not allowed. Likewise, using dotted keys to redefine tables\nalready defined in `[table]` form is not allowed. The `[table]` form can,\nhowever, be used to define sub-tables within tables defined via dotted keys.",
+              "stories": [
+                "parser-tables"
+              ]
+            },
+            {
+              "name": "inline-tables",
+              "text": "Inline tables provide a more compact syntax for expressing tables. They are\nespecially useful for grouped data that can otherwise quickly become verbose.\nInline tables are fully defined within curly braces: `{` and `}`. Within the\nbraces, zero or more comma-separated key/value pairs may appear. Key/value pairs\ntake the same form as key/value pairs in standard tables. All value types are\nallowed, including inline tables.",
+              "stories": [
+                "parser-arrays-inline"
+              ]
+            },
+            {
+              "name": "inline-table-single-line",
+              "text": "Inline tables are intended to appear on a single line. A terminating comma (also\ncalled trailing comma) is not permitted after the last key/value pair in an\ninline table. No newlines are allowed between the curly braces unless they are\nvalid within a value. Even so, it is strongly discouraged to break an inline\ntable onto multiples lines. If you find yourself gripped with this desire, it\nmeans you should be using standard tables.",
+              "stories": [
+                "parser-arrays-inline"
+              ]
+            },
+            {
+              "name": "inline-table-closure",
+              "text": "Inline tables are fully self-contained and define all keys and sub-tables within\nthem. Keys and sub-tables cannot be added outside the braces.",
+              "stories": [
+                "parser-arrays-inline"
+              ]
+            },
+            {
+              "name": "inline-table-no-extension",
+              "text": "Similarly, inline tables cannot be used to add keys or sub-tables to an\nalready-defined table.",
+              "stories": [
+                "parser-arrays-inline",
+                "parser-tables"
+              ]
+            },
+            {
+              "name": "arrays-of-tables",
+              "text": "The last syntax that has not yet been described allows writing arrays of tables.\nThese can be expressed by using a header with a name in double brackets. The\nfirst instance of that header defines the array and its first table element, and\neach subsequent instance creates and defines a new table element in that array.\nThe tables are inserted into the array in the order encountered.",
+              "stories": [
+                "parser-tables"
+              ]
+            },
+            {
+              "name": "arrays-of-tables-most-recent",
+              "text": "Any reference to an array of tables points to the most recently defined table\nelement of the array. This allows you to define sub-tables, and even sub-arrays\nof tables, inside the most recent table.",
+              "stories": [
+                "parser-tables"
+              ]
+            },
+            {
+              "name": "reject-child-before-array-element",
+              "text": "If the parent of a table or array of tables is an array element, that element\nmust already have been defined before the child can be defined. Attempts to\nreverse that ordering must produce an error at parse time.",
+              "stories": [
+                "parser-tables"
+              ]
+            },
+            {
+              "name": "reject-append-static-array",
+              "text": "Attempting to append to a statically defined array, even if that array is empty,\nmust produce an error at parse time.",
+              "stories": [
+                "parser-tables",
+                "parser-arrays-inline"
+              ]
+            },
+            {
+              "name": "reject-array-table-conflicts",
+              "text": "Attempting to define a normal table with the same name as an already established\narray must produce an error at parse time. Attempting to redefine a normal table\nas an array must likewise produce a parse-time error.",
+              "stories": [
+                "parser-tables"
+              ]
+            },
+            {
+              "name": "inline-tables-in-arrays",
+              "text": "You may also use inline tables where appropriate:",
+              "stories": [
+                "parser-arrays-inline"
+              ]
+            },
+            {
+              "name": "filename-extension",
+              "text": "TOML files should use the extension `.toml`.",
+              "stories": [
+                "decoder-contract"
+              ]
+            },
+            {
+              "name": "mime-type",
+              "text": "When transferring TOML files over the internet, the appropriate MIME type is\n`application/toml`.",
+              "stories": [
+                "decoder-contract"
+              ]
+            },
+            {
+              "name": "abnf-grammar",
+              "text": "A formal description of TOML's syntax is available, as a separate [ABNF file][abnf].",
+              "stories": [
+                "conformance"
+              ]
+            },
+            {
+              "name": "toml-objectives",
+              "text": "TOML aims to be a minimal configuration file format that's easy to read due to\nobvious semantics. TOML is designed to map unambiguously to a hash table. TOML\nshould be easy to parse into data structures in a wide variety of languages.",
+              "stories": [
+                "architecture"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

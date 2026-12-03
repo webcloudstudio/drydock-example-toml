@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompt_outputs/20261121.080153.986Z_toml_score-release_claude.output.txt</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompt_outputs/20261121.080153.986Z_toml_score-release_claude.output.txt</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompt_outputs/20261121.080153.986Z_toml_score-release_claude.output.txt">Raw file</a></div></header>
+<article class="doc"><pre>```json
+{
+  &quot;criteria&quot;: [
+    {
+      &quot;id&quot;: &quot;st-001&quot;,
+      &quot;verdict&quot;: &quot;MET&quot;,
+      &quot;rationale&quot;: &quot;The governed gate `sh sources/full_test.sh` exited 0 against this tree (outcome PASS): toml-test v2.2.0 reported 205 valid tests passed, 0 failed, and 474 invalid tests passed, 0 failed.&quot;,
+      &quot;evidence&quot;: [
+        &quot;governed_gate full: argv [sh, sources/full_test.sh], return_code 0, outcome PASS, timed_out false&quot;,
+        &quot;stdout: valid tests 205 passed, 0 failed; invalid tests 474 passed, 0 failed&quot;,
+        &quot;encoder tests not run (no encoder command given), which the criterion does not require&quot;
+      ]
+    }
+  ],
+  &quot;improvements&quot;: [
+    &quot;Commit the uncommitted changes in the build directory (reported as dirty, with the toml-decoder entry modified) so the graded artifact matches a recorded commit and the verdict is reproducible from identity alone.&quot;,
+    &quot;Add observable criteria beyond the single exit-status gate, such as the decoder rejecting malformed TOML with a non-zero exit, or decoding a sample document to JSON with expected values. The current criterion is satisfied by any binary that passes the external suite and says nothing about behavior the suite does not cover.&quot;,
+    &quot;If encoding is in scope, supply an encoder command so the encoder tests run; the gate currently reports &#x27;no encoder&#x27; and that part of the conformance surface is unexercised.&quot;
+  ]
+}
+```</pre></article>
+</main>
+</body>
+</html>

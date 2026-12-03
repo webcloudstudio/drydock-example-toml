@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/toml/blueprint/FEATURE-Scalars.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/toml/blueprint/FEATURE-Scalars.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/toml/blueprint/FEATURE-Scalars.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: a30f7c67-5829-4a17-b711-79dda7add8d5 drydock_core_id: a30f7c67-5829-4a17-b711-79dda7add8d5</p>
+<hr>
+<h1>FEATURE: TOML Booleans, Integers, and Floats</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261121 V1</td></tr><tr><td>Description</td><td>Booleans, decimal, hexadecimal, octal, and binary integers, and IEEE 754 floats with special values.</td></tr><tr><td>Depends On</td><td>FEATURE-Decoder.md</td></tr><tr><td>Provides</td><td>—</td></tr><tr><td>Phase</td><td>3</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p><code>internal/toml</code> decodes booleans, integers, and floats from <code>sources/toml-v1.0.0.md</code>, and rejects malformed or out-of-range numbers.</p>
+<h2>Behavior</h2>
+<ul><li>Booleans are the lowercase tokens <code>true</code> and <code>false</code>, tagged <code>bool</code>.</li><li>Integers accept an optional sign on decimal values, underscores between digits, and the <code>0x</code>, <code>0o</code>, and <code>0b</code> prefixes. Leading zeros on decimal values, a leading plus on prefixed values, and underscores adjacent to a prefix or to a non-digit are parse errors.</li><li>Integers must fit the signed 64-bit range. An out-of-range integer is a parse error, never a lossy value.</li><li>The integer <code>value</code> is the base-10 text of the number, for example <code>0xdead_beef</code> encodes as <code>3735928559</code>.</li><li>Floats are IEEE 754 binary64 with an integer part and a fractional and/or exponent part. Digits are required on both sides of a decimal point. Bare <code>.7</code>, <code>7.</code>, and <code>3.e+20</code> are parse errors.</li><li>The special values <code>inf</code>, <code>+inf</code>, <code>-inf</code>, <code>nan</code>, <code>+nan</code>, and <code>-nan</code> are accepted in lowercase only. Float <code>value</code> text is the shortest decimal that round-trips to the same binary64 value; the special values are spelled <code>inf</code>, <code>-inf</code>, and <code>nan</code>.</li></ul>
+<h2>Interface</h2>
+<ul><li>Consumes <code>toml.Decode</code>; produces tagged values of types <code>bool</code>, <code>integer</code>, and <code>float</code>.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC scalars-bool ===<br>Intent: The boolean tokens decode to tagged booleans that keep their written text.</p>
+<p>from drydock_go import cli_runner import json</p>
+<p>literals = {&quot;flag&quot;: &quot;true&quot;, &quot;other&quot;: &quot;false&quot;} source = &quot;&quot;.join(f&quot;{key} = {text}\n&quot; for key, text in literals.items()) code, out, err = cli_runner(input=source) assert code == 0, (code, out, err) decoded = json.loads(out) for key, text in literals.items(): assert decoded[key] == {&quot;type&quot;: &quot;bool&quot;, &quot;value&quot;: text}, (key, decoded[key]) === END AC scalars-bool ===</p>
+<p>=== AC scalars-integer-bases ===<br>Intent: Decimal, hexadecimal, octal, and binary integers decode to the base-10 value of the number they spell.</p>
+<p>from drydock_go import cli_runner import json</p>
+<p>literals = {&quot;dec&quot;: &quot;42&quot;, &quot;neg&quot;: &quot;-17&quot;, &quot;hex&quot;: &quot;0xdead_beef&quot;, &quot;oct&quot;: &quot;0o755&quot;, &quot;bin&quot;: &quot;0b11010110&quot;} source = &quot;&quot;.join(f&quot;{key} = {text}\n&quot; for key, text in literals.items()) code, out, err = cli_runner(input=source) assert code == 0, (code, out, err) decoded = json.loads(out) for key, text in literals.items(): expected = str(int(text.replace(&quot;_&quot;, &quot;&quot;), 0)) assert decoded[key] == {&quot;type&quot;: &quot;integer&quot;, &quot;value&quot;: expected}, (key, decoded[key]) === END AC scalars-integer-bases ===</p>
+<p>=== AC scalars-integer-range ===<br>Intent: The largest and smallest signed 64-bit integers decode exactly.</p>
+<p>from drydock_go import cli_runner import json</p>
+<p>upper = str(2<strong>63 - 1) lower = str(-(2</strong>63)) source = f&quot;max = {upper}\nmin = {lower}\n&quot; code, out, err = cli_runner(input=source) assert code == 0, (code, out, err) decoded = json.loads(out) assert decoded[&quot;max&quot;] == {&quot;type&quot;: &quot;integer&quot;, &quot;value&quot;: upper}, decoded assert decoded[&quot;min&quot;] == {&quot;type&quot;: &quot;integer&quot;, &quot;value&quot;: lower}, decoded === END AC scalars-integer-range ===</p>
+<p>=== AC scalars-float-values ===<br>Intent: Decimal, exponent, underscore-grouped, and special floats decode to the binary64 value their text names.</p>
+<p>from drydock_go import cli_runner import json import math</p>
+<p>literals = { &quot;f1&quot;: &quot;+1.0&quot;, &quot;f2&quot;: &quot;-0.01&quot;, &quot;f3&quot;: &quot;5e+22&quot;, &quot;f4&quot;: &quot;6.626e-34&quot;, &quot;f5&quot;: &quot;224_617.445_991_228&quot;, &quot;f6&quot;: &quot;-inf&quot;, &quot;f7&quot;: &quot;nan&quot;, } source = &quot;&quot;.join(f&quot;{key} = {text}\n&quot; for key, text in literals.items()) code, out, err = cli_runner(input=source) assert code == 0, (code, out, err) decoded = json.loads(out) for key, text in literals.items(): assert decoded[key][&quot;type&quot;] == &quot;float&quot;, (key, decoded[key]) observed = float(decoded[key][&quot;value&quot;]) expected = float(text.replace(&quot;_&quot;, &quot;&quot;)) if math.isnan(expected): assert math.isnan(observed), (key, decoded[key]) else: assert observed == expected, (key, decoded[key]) === END AC scalars-float-values ===</p>
+<p>=== AC scalars-invalid-literals ===<br>Intent: Malformed booleans, integers, floats, and out-of-range integers are each rejected with failure status and empty stdout.</p>
+<p>from drydock_go import cli_runner</p>
+<p>over = str(2<strong>63) under = str(-(2</strong>63) - 1) invalid_texts = [&quot;.7&quot;, &quot;7.&quot;, &quot;3.e+20&quot;, &quot;1__0&quot;, &quot;1_&quot;, &quot;+0xff&quot;, &quot;01&quot;, &quot;True&quot;, over, under] for text in invalid_texts: source = f&quot;a = {text}\n&quot; code, out, err = cli_runner(input=source) assert code == 1, (source, code, out, err) assert out == &quot;&quot;, (source, out, err) === END AC scalars-invalid-literals ===</p>
+<p>=== AC scalars-stage-gate ===<br>Intent: The boolean, integer, and float forms pass their governed slice of the authoritative conformance suite.<br>Suite: scoped</p>
+<p>import subprocess</p>
+<p>pattern = &quot;valid/bool/<strong>,valid/integer/</strong>,valid/float/<strong>,invalid/bool/</strong>,invalid/integer/<strong>,invalid/float/</strong>&quot; result = subprocess.run( [&quot;sh&quot;, &quot;sources/stage_test.sh&quot;, pattern], capture_output=True, text=True, ) print(result.stdout) print(result.stderr) assert result.returncode == 0, result.returncode === END AC scalars-stage-gate ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Never produce a lossy integer; out-of-range values are parse errors.</li><li>Never accept a bare float without digits on both sides of the decimal point.</li><li>Never filter, skip, or reinterpret suite cases to pass the scalar gate.</li></ul></article>
+</main>
+</body>
+</html>

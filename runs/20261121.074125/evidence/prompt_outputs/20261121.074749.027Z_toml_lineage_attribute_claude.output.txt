@@ -1,0 +1,29 @@
+<requirement name="run-upstream-suite" stories="conformance,decoder-contract">
+Run the upstream toml-test conformance suite against the built decoder.
+</requirement>
+<requirement name="require-decoder-command" stories="conformance">
+deliberately has no default implementation language.
+</requirement>
+<requirement name="locate-harness-binary" stories="conformance">
+absolute path to the toml-test binary (default: found on PATH)
+</requirement>
+<requirement name="record-harness-version" stories="conformance">
+The suite's identity is part of the verdict.
+</requirement>
+<requirement name="enforce-expected-harness-version" stories="conformance">
+Recorded always, and enforced when the caller states which version it expects.
+</requirement>
+<requirement name="report-exit-status" stories="conformance">
+0 only when every test passes, 2 when this harness could not run at all, and any other nonzero when it ran and the decoder failed.
+</requirement>
+<requirement name="exclude-harness-precondition-from-build" stories="conformance">
+A precondition of the harness is never charged to the build.
+</requirement>
+<unattached story="architecture"/>
+<unattached story="parser-strings"/>
+<unattached story="parser-datetimes"/>
+<unattached story="parser-keys"/>
+<unattached story="parser-lexical-boundaries"/>
+<unattached story="parser-lexical-scalars"/>
+<unattached story="parser-tables"/>
+<unattached story="parser-arrays-inline"/>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompt_outputs/20261121.075941.149Z_toml_build_claude.output.txt</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompt_outputs/20261121.075941.149Z_toml_build_claude.output.txt</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompt_outputs/20261121.075941.149Z_toml_build_claude.output.txt">Raw file</a></div></header>
+<article class="doc"><pre>I&#x27;ll start by inspecting the build directory and the existing decoder source.The decoder currently rejects inline arrays. Next I&#x27;ll read the scalar parser, the CLI, and check whether the harness is installed.Harness is installed at `~/.local/bin/toml-test`. I&#x27;ll get a baseline of the existing tests and the gate before editing.Baseline: unit tests pass, and the gate shows 39 valid-case failures and 54 invalid passes. Before designing the change I need the datetime and string entry points, since array and inline-table values call into them.The design is clear now. Before writing code I&#x27;ll check two things: whether `isValueTerminator` is used elsewhere, and whether any existing unit test asserts that arrays or inline tables are rejected (those would become wrong once the feature lands).Neither existing test depends on arrays or inline tables being rejected; the two &quot;unterminated array&quot; cases stay invalid under the new parser. Now I&#x27;ll make the changes: a new `containers.go` for arrays and inline tables, a dispatch in `parseValue`, and comma/bracket terminators for bare tokens.Next, wire the dispatch into `parseValue` and update the stale `Decode` doc comment.Inline tables are stored as leaf values, so the existing header and dotted-key checks already reject extending them. Only the bare-token terminators need to change so `,`, `]`, and `}` end a value inside a container.Now I&#x27;ll run the declared gate and the existing unit tests.The declared gate now passes (exit 0: 41 valid passed, 54 invalid passed, up from 2 and 54). Next I&#x27;ll add deterministic unit tests beside the code, covering the boundaries and closure rules, using the same act-and-read-back helpers as the rest of the suite.I&#x27;ll fix one awkwardly named case, then run the full package tests with verbose output for the new tests.All 93 new subtests pass with no failures, and `gofmt`/`vet` are clean. I&#x27;ll re-run the declared gate on the final tree and check the changed-file list.Arrays, inline tables, and inline-table closure are implemented. The declared gate passes with exit 0: valid tests went from 2 to 41 passing, and invalid tests stayed at 54 passing.
+
+- **Arrays:** any value type, mixed and nested. Newlines and comments are allowed before values, commas, and the closing bracket, and one trailing comma is accepted. Leading, doubled, or missing commas are rejected.
+- **Inline tables:** single-line, comma-separated pairs with dotted keys and nested values. A trailing comma and a newline between the braces are rejected.
+- **Closure:** inline tables are stored as closed leaf values, so later dotted keys, `[table]` headers, and `[[array]]` headers that try to extend them are rejected.
+
+Verification:
+- `gofmt -l .` and `go vet ./...` are clean.
+- `go test -count=1 ./...` passes, including 93 new subtests in `containers_test.go`.
+- I ran only the scoped gate, not the full suite, as the story declares `Suite: scoped`.
+
+FILES CHANGED:
+- internal/toml/containers.go (new: array and inline-table parsing)
+- internal/toml/containers_test.go (new: deterministic tests for the forms and the closure rules)
+- internal/toml/toml.go (`parseValue` dispatches `[` and `{`; `Decode` doc comment updated)
+- internal/toml/scalars.go (`,`, `]`, `}` end a bare value token)
+- toml-decoder (rebuilt binary; the staged gate script rebuilds it, and it was already modified before I started)
+
+SUMMARY:
+Inline tables are stored as closed leaf values rather than as open tables. That makes the closure rules fall out of the existing checks: any later dotted key or header that walks into a leaf is already rejected. The `sources/` directory is unchanged.
+
+&lt;blueprint-decisions&gt;
+[{&quot;spec&quot;:&quot;FEATURE-Containers.md&quot;,&quot;severity&quot;:&quot;Low&quot;,&quot;subject&quot;:&quot;Representation of inline tables in the parser tree&quot;,&quot;decision&quot;:&quot;Options were an open table node flagged as inline, or a closed leaf value. I stored each inline table as a leaf value holding a converted Table. This makes the closure rules follow from existing header and dotted-key checks without a new origin kind. Acceptable?&quot;}]
+&lt;/blueprint-decisions&gt;
+
+RESULT: SUCCESS
+
+FILES CHANGED:
+- internal/toml/containers.go
+- internal/toml/containers_test.go
+- internal/toml/toml.go
+- internal/toml/scalars.go
+- toml-decoder
+
+SUMMARY:
+Implemented arrays of any value type (mixed, nested, multi-line with comments and one trailing comma), single-line inline tables (comma-separated pairs, dotted keys, no trailing comma, no newline between braces), and inline-table closure. Declared gate `sh sources/stage_test.sh &#x27;valid/array/**,valid/inline-table/**,valid/comment/everywhere,valid/comment/tricky,valid/key/start,invalid/array/**,invalid/inline-table/**&#x27;` exits 0 (valid 41/41, invalid 54/54). Unit tests: `go test -count=1 ./...` passes; `gofmt -l .` and `go vet ./...` are clean. Full conformance suite was not run because this story is scoped.
+
+BLOCKERS:
+- None.</pre></article>
+</main>
+</body>
+</html>

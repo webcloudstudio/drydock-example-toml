@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/toml/evidence/block-4.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/toml/evidence/block-4.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/toml/evidence/block-4.md">Raw file</a></div></header>
+<article class="doc"><h1>Evidence: Block 4 · Service (block-4)</h1>
+<ul><li>block type: block</li><li>date: 2026-11-21</li><li>resulting state: closed/verified</li><li>story points (combined assembled cost): 6355</li><li>execution id: 20261121.075658.492Z-3a93f2c3</li></ul>
+<h2>Stories built</h2>
+<ul><li>Standard tables, implicit table creation, redefinition errors, and arrays of tables. (parser-tables) [story]</li></ul>
+<h2>Stacked context</h2>
+<ul><li>stack: go_compact.md (SP 3479)</li><li>compass: COMPASS.md (SP 970)</li><li>implements: FEATURE-Tables.md (SP 1266)</li><li>context: ARCHITECTURE_compact.md (SP 245)</li></ul>
+<h2>Build directory changes</h2>
+<ul><li>internal/toml/tables.go</li><li>internal/toml/tables_test.go</li><li>internal/toml/toml.go</li><li>toml-decoder</li></ul>
+<h2>Pre-build acceptance observation</h2>
+<ul><li>RED: 4c2feb9d-8b86-5e7c-964d-8b82d95da843 (FEATURE-Tables.md)</li></ul>
+<p>intent: The decoder accepts the valid table forms and rejects the invalid table and array-of-tables redefinitions in the table conformance groups this story owns. return code: 1 stdout: FAIL valid/key/alphanum toml-decoder: toml: line 10: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741749): 1 │[0m alpha = &quot;a&quot; 2 │[0m 123 = &quot;num&quot; 3 │[0m 000111 = &quot;leading&quot; 4 │[0m 10e3 = &quot;false float&quot; 5 │[0m one1two2 = &quot;mixed&quot; 6 │[0m with-dash = &quot;dashed&quot; 7 │[0m under_score = &quot;___&quot; 8 │[0m 34-11 = 23 9 │[0m 10 │[0m [2018_10] 11 │[0m 001 = 1 12 │[0m 13 │[0m [a-a-a] 14 │[0m _ = false</p>
+<p>output from parser-cmd (PID 741749) (stderr): 1 │[0m toml-decoder: toml: line 10: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/key/case-sensitive toml-decoder: toml: line 3: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741741): 1 │[0m sectioN = &quot;NN&quot; 2 │[0m 3 │[0m [section] 4 │[0m name = &quot;lower&quot; 5 │[0m NAME = &quot;upper&quot; 6 │[0m Name = &quot;capitalized&quot; 7 │[0m 8 │[0m [Section] 9 │[0m name = &quot;different section!!&quot; 10 │[0m &quot;μ&quot; = &quot;greek small letter mu&quot; 11 │[0m &quot;Μ&quot; = &quot;greek capital letter MU&quot; 12 │[0m M = &quot;latin letter M&quot;</p>
+<p>output from parser-cmd (PID 741741) (stderr): 1 │[0m toml-decoder: toml: line 3: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/key/dotted-03 toml-decoder: toml: line 3: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741727): 1 │[0m top.key = 1 2 │[0m 3 │[0m [tbl] 4 │[0m a.b.c = 42.666 5 │[0m 6 │[0m [a.few.dots] 7 │[0m polka.dot = &quot;again?&quot; 8 │[0m polka.dance-with = &quot;Dot&quot;</p>
+<p>output from parser-cmd (PID 741727) (stderr): 1 │[0m toml-decoder: toml: line 3: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/key/dotted-04 toml-decoder: toml: line 3: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741726): 1 │[0m top.key = 1 2 │[0m 3 │[0m [[arr]] 4 │[0m a.b.c=1 5 │[0m a.b.d=2 6 │[0m 7 │[0m [[arr]] 8 │[0m a.b.c=3 9 │[0m a.b.d=4</p>
+<p>output from parser-cmd (PID 741726) (stderr): 1 │[0m toml-decoder: toml: line 3: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/key/dotted-empty toml-decoder: toml: line 3: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741760): 1 │[0m &#x27;&#x27;.x = &quot;empty.x&quot; 2 │[0m x.&quot;&quot; = &quot;x.empty&quot; 3 │[0m [a] 4 │[0m &quot;&quot;.&#x27;&#x27; = &quot;empty.empty&quot;</p>
+<p>output from parser-cmd (PID 741760) (stderr): 1 │[0m toml-decoder: toml: line 3: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/key/escapes toml-decoder: toml: line 6: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741769): 1 │[0m &quot;\n&quot; = &quot;newline&quot; 2 │[0m &quot;\b&quot; = &quot;bell&quot; 3 │[0m &quot;\u00c0&quot; = &quot;latin capital letter A with grave&quot; 4 │[0m &quot;\&quot;&quot; = &quot;just a quote&quot; 5 │[0m 6 │[0m [&quot;backsp\b\b&quot;] 7 │[0m 8 │[0m [&quot;\&quot;quoted\&quot;&quot;] 9 │[0m quote = true 10 │[0m 11 │[0m [&quot;a.b&quot;.&quot;\u00c0&quot;]</p>
+<p>output from parser-cmd (PID 741769) (stderr): 1 │[0m toml-decoder: toml: line 6: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/key/like-date toml-decoder: toml: line 18: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741798): 1 │[0m # &#x27;-&#x27; is a valid character in keys: make a key that looks like a date. 2 │[0m 2001-02-03   = 1 3 │[0m &quot;2001-02-04&quot; = 2 4 │[0m &#x27;2001-02-05&#x27; = 3 5 │[0m 6 │[0m # Also include datetime and time for good measure; these need to be quoted as 7 │[0m # &#x27;:&#x27; isn&#x27;t a valid bare key. 8 │[0m &quot;2001-02-06T15:16:17+01:00&quot; = 4 9 │[0m &quot;2001-02-07T15:16:17&quot;       = 5 10 │[0m &quot;15:16:17&quot;                  = 6 11 │[0m 12 │[0m # Dotted keys 13 │[0m a.2001-02-08 = 7 14 │[0m a.2001-02-09.2001-02-10 = 8 15 │[0m 2001-02-11.a.2001-02-12 = 9 16 │[0m 17 │[0m # Table names 18 │[0m [2002-01-02] 19 │[0m k = 10 20 │[0m 21 │[0m [2002-01-02.2024-01-03] 22 │[0m k = 11 23 │[0m 24 │[0m [[2002-01-04]] 25 │[0m k = 12</p>
+<p>output from parser-cmd (PID 741798) (stderr): 1 │[0m toml-decoder: toml: line 18: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/key/quoted-dots toml-decoder: toml: line 4: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741725): 1 │[0m plain = 1 2 │[0m &quot;with.dot&quot; = 2 3 │[0m 4 │[0m [plain_table] 5 │[0m plain = 3 6 │[0m &quot;with.dot&quot; = 4 7 │[0m 8 │[0m [table.withdot] 9 │[0m plain = 5 10 │[0m &quot;key.with.dots&quot; = 6 11 │[0m &quot;escaped\u002edot&quot; = 7</p>
+<p>output from parser-cmd (PID 741725) (stderr): 1 │[0m toml-decoder: toml: line 4: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/key/space toml-decoder: toml: line 6: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741744): 1 │[0m # Keep whitespace inside quotes keys at all positions. 2 │[0m &quot;a b&quot;   = 1 3 │[0m &quot; c d &quot; = 2 4 │[0m &quot;  much 		  whitespace  	\n  \r\n  &quot; = 3 5 │[0m 6 │[0m [ &quot; tbl &quot; ] 7 │[0m &quot;\ttab\ttab\t&quot; = &quot;tab&quot;</p>
+<p>output from parser-cmd (PID 741744) (stderr): 1 │[0m toml-decoder: toml: line 6: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/array-empty toml-decoder: toml: line 1: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741746): 1 │[0m [[a]]</p>
+<p>output from parser-cmd (PID 741746) (stderr): 1 │[0m toml-decoder: toml: line 1: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/array-empty-name toml-decoder: toml: line 3: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741745): 1 │[0m # Silly thing to do, but valid. 2 │[0m 3 │[0m [[&#x27;&#x27;]] 4 │[0m a = 1 5 │[0m [[&#x27;&#x27;]] 6 │[0m a = 2</p>
+<p>output from parser-cmd (PID 741745) (stderr): 1 │[0m toml-decoder: toml: line 3: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/array-implicit toml-decoder: toml: line 1: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741776): 1 │[0m [[albums.songs]] 2 │[0m name = &quot;Glory Days&quot;</p>
+<p>output from parser-cmd (PID 741776) (stderr): 1 │[0m toml-decoder: toml: line 1: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/array-implicit-and-explicit-after toml-decoder: toml: line 1: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741775): 1 │[0m [[a.b]] 2 │[0m x = 1 3 │[0m 4 │[0m [a] 5 │[0m y = 2</p>
+<p>output from parser-cmd (PID 741775) (stderr): 1 │[0m toml-decoder: toml: line 1: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/array-many toml-decoder: toml: line 1: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741781): 1 │[0m [[people]] 2 │[0m first_name = &quot;Bruce&quot; 3 │[0m last_name = &quot;Springsteen&quot; 4 │[0m 5 │[0m [[people]] 6 │[0m first_name = &quot;Eric&quot; 7 │[0m last_name = &quot;Clapton&quot; 8 │[0m 9 │[0m [[people]] 10 │[0m first_name = &quot;Bob&quot; 11 │[0m last_name = &quot;Seger&quot;</p>
+<p>output from parser-cmd (PID 741781) (stderr): 1 │[0m toml-decoder: toml: line 1: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/array-nest toml-decoder: toml: line 1: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741783): 1 │[0m [[albums]] 2 │[0m name = &quot;Born to Run&quot; 3 │[0m 4 │[0m   [[albums.songs]] 5 │[0m   name = &quot;Jungleland&quot; 6 │[0m 7 │[0m   [[albums.songs]] 8 │[0m   name = &quot;Meeting Across the River&quot; 9 │[0m 10 │[0m [[albums]] 11 │[0m name = &quot;Born in the USA&quot; 12 │[0m 13 │[0m   [[albums.songs]] 14 │[0m   name = &quot;Glory Days&quot; 15 │[0m 16 │[0m   [[albums.songs]] 17 │[0m   name = &quot;Dancing in the Dark&quot;</p>
+<p>output from parser-cmd (PID 741783) (stderr): 1 │[0m toml-decoder: toml: line 1: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/array-one toml-decoder: toml: line 1: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741786): 1 │[0m [[people]] 2 │[0m first_name = &quot;Bruce&quot; 3 │[0m last_name = &quot;Springsteen&quot;</p>
+<p>output from parser-cmd (PID 741786) (stderr): 1 │[0m toml-decoder: toml: line 1: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/array-table-array toml-decoder: toml: line 1: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741800): 1 │[0m [[a]] 2 │[0m     [[a.b]] 3 │[0m         [a.b.c] 4 │[0m             d = &quot;val0&quot; 5 │[0m     [[a.b]] 6 │[0m         [a.b.c] 7 │[0m             d = &quot;val1&quot;</p>
+<p>output from parser-cmd (PID 741800) (stderr): 1 │[0m toml-decoder: toml: line 1: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/array-within-dotted toml-decoder: toml: line 1: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741801): 1 │[0m [fruit] 2 │[0m apple.color = &quot;red&quot; 3 │[0m 4 │[0m [[fruit.apple.seeds]] 5 │[0m size = 2</p>
+<p>output from parser-cmd (PID 741801) (stderr): 1 │[0m toml-decoder: toml: line 1: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/empty toml-decoder: toml: line 1: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741823): 1 │[0m [a]</p>
+<p>output from parser-cmd (PID 741823) (stderr): 1 │[0m toml-decoder: toml: line 1: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/empty-name toml-decoder: toml: line 1: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741822): 1 │[0m [&#x27;&#x27;] 2 │[0m x = 1 3 │[0m 4 │[0m [&quot;&quot;.a] 5 │[0m x = 2 6 │[0m 7 │[0m [a.&#x27;&#x27;] 8 │[0m x = 3</p>
+<p>output from parser-cmd (PID 741822) (stderr): 1 │[0m toml-decoder: toml: line 1: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/keyword toml-decoder: toml: line 1: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741825): 1 │[0m [true] 2 │[0m 3 │[0m [false] 4 │[0m 5 │[0m [inf] 6 │[0m 7 │[0m [nan]</p>
+<p>output from parser-cmd (PID 741825) (stderr): 1 │[0m toml-decoder: toml: line 1: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/keyword-with-values toml-decoder: toml: line 1: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741824): 1 │[0m [true] 2 │[0m k = 1 3 │[0m 4 │[0m [false] 5 │[0m k = 2 6 │[0m 7 │[0m [inf] 8 │[0m k = 3 9 │[0m 10 │[0m [nan] 11 │[0m k = 4</p>
+<p>output from parser-cmd (PID 741824) (stderr): 1 │[0m toml-decoder: toml: line 1: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/names toml-decoder: toml: line 1: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741827): 1 │[0m [a.b.c] 2 │[0m [a.&quot;b.c&quot;] 3 │[0m [a.&#x27;d.e&#x27;] 4 │[0m [a.&#x27; x &#x27;] 5 │[0m [ d.e.f ] 6 │[0m [ g . h . i ] 7 │[0m [ j . &quot;ʞ&quot; . &#x27;l&#x27; ] 8 │[0m 9 │[0m [x.1.2]</p>
+<p>output from parser-cmd (PID 741827) (stderr): 1 │[0m toml-decoder: toml: line 1: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/names-with-values toml-decoder: toml: line 1: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741826): 1 │[0m [a.b.c] 2 │[0m key = 1 3 │[0m 4 │[0m [a.&quot;b.c&quot;] 5 │[0m key = 2 6 │[0m 7 │[0m [a.&#x27;d.e&#x27;] 8 │[0m key = 3 9 │[0m 10 │[0m [a.&#x27; x &#x27;] 11 │[0m key = 4 12 │[0m 13 │[0m [ d.e.f ] 14 │[0m key = 5 15 │[0m 16 │[0m [ g . h . i ] 17 │[0m key = 6 18 │[0m 19 │[0m [ j . &quot;ʞ&quot; . &#x27;l&#x27; ] 20 │[0m key = 7 21 │[0m 22 │[0m [x.1.2] 23 │[0m key = 8</p>
+<p>output from parser-cmd (PID 741826) (stderr): 1 │[0m toml-decoder: toml: line 1: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/no-eol toml-decoder: toml: line 1: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741841): 1 │[0m [table]</p>
+<p>output from parser-cmd (PID 741841) (stderr): 1 │[0m toml-decoder: toml: line 1: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/sub toml-decoder: toml: line 1: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741853): 1 │[0m [a] 2 │[0m key = 1 3 │[0m 4 │[0m # a.extend is a key inside the &quot;a&quot; table. 5 │[0m [a.extend] 6 │[0m key = 2 7 │[0m 8 │[0m [a.extend.more] 9 │[0m key = 3</p>
+<p>output from parser-cmd (PID 741853) (stderr): 1 │[0m toml-decoder: toml: line 1: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/sub-empty toml-decoder: toml: line 1: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741843): 1 │[0m [a] 2 │[0m [a.b]</p>
+<p>output from parser-cmd (PID 741843) (stderr): 1 │[0m toml-decoder: toml: line 1: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/whitespace toml-decoder: toml: line 1: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741857): 1 │[0m [&quot;valid key&quot;]</p>
+<p>output from parser-cmd (PID 741857) (stderr): 1 │[0m toml-decoder: toml: line 1: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/with-literal-string toml-decoder: toml: line 1: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741860): 1 │[0m [&#x27;a&#x27;] 2 │[0m [a.&#x27;&quot;b&quot;&#x27;] 3 │[0m [a.&#x27;&quot;b&quot;&#x27;.c] 4 │[0m answer = 42</p>
+<p>output from parser-cmd (PID 741860) (stderr): 1 │[0m toml-decoder: toml: line 1: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/with-pound toml-decoder: toml: line 1: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741863): 1 │[0m [&quot;key#group&quot;] 2 │[0m answer = 42</p>
+<p>output from parser-cmd (PID 741863) (stderr): 1 │[0m toml-decoder: toml: line 1: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/with-single-quotes toml-decoder: toml: line 1: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741864): 1 │[0m [&#x27;a&#x27;] 2 │[0m [a.&#x27;b&#x27;] 3 │[0m [a.&#x27;b&#x27;.c] 4 │[0m answer = 42</p>
+<p>output from parser-cmd (PID 741864) (stderr): 1 │[0m toml-decoder: toml: line 1: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/without-super toml-decoder: toml: line 4: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741885): 1 │[0m # [x] you 2 │[0m # [x.y] don&#x27;t 3 │[0m # [x.y.z] need these 4 │[0m [x.y.z.w] # for this to work 5 │[0m [x] # defining a super-table afterwards is ok</p>
+<p>output from parser-cmd (PID 741885) (stderr): 1 │[0m toml-decoder: toml: line 4: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>FAIL valid/table/without-super-with-values toml-decoder: toml: line 4: expected a key</p>
+<p>Exit 1</p>
+<p>input sent to parser-cmd (PID 741870): 1 │[0m # [x] you 2 │[0m # [x.y] don&#x27;t 3 │[0m # [x.y.z] need these 4 │[0m [x.y.z.w] # for this to work 5 │[0m a = 1 6 │[0m b = 2 7 │[0m [x] # defining a super-table afterwards is ok 8 │[0m c = 3 9 │[0m d = 4</p>
+<p>output from parser-cmd (PID 741870) (stderr): 1 │[0m toml-decoder: toml: line 4: expected a key 2 │[0m 3 │[0m Exit 1</p>
+<p>want: &lt;empty&gt;</p>
+<p>toml-test v2.2.0 [/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/build/.drydock-candidates/da6cd5fc-a4b9-484b-83ed-b3064da473a5/68f0e772-e47a-4935-91a7-79d80b3da850/application/toml-decoder] [no encoder] skipped tests: 789 valid tests:   0 passed, 33 failed encoder tests: no encoder command given invalid tests:  62 passed,  0 failed</p>
+<p>harness: /home/barlo/.local/bin/toml-test toml-test v2.2.0; go1.24.6 linux/amd64; race=false; cgo=true stderr: --- drydock: values at failure --- result = CompletedProcess(args=[&#x27;sh&#x27;, &#x27;sources/stage_test.sh&#x27;, &#x27;valid/table/<strong>,valid/key/dotted-03,valid/key/space,valid/key/escapes,valid/key/dotted-empty,valid/key/dotted-04,valid/key/alphanum,valid/key/case-sensitive,valid/key/like-date,valid/key/quoted-dots,invalid/table/</strong>&#x27;], returncode=1, stdout=&#x27;FAIL valid/key/alphanum\n     toml-decoder: toml: line 10: expected a key\n \n     Exit 1\n\n     input s… (+19934 chars) --- drydock: end values --- Traceback (most recent call last): File &quot;4c2feb9d-8b86-5e7c-964d-8b82d95da843.py&quot;, line 10, in &lt;module&gt; assert result.returncode == 0, result.returncode ^^^^^^^^^^^^^^^^^^^^^^<br>AssertionError: 1</p>
+<h2>Post-build programmatic acceptance</h2>
+<ul><li>PASS: 4c2feb9d-8b86-5e7c-964d-8b82d95da843 (FEATURE-Tables.md)</li></ul>
+<p>intent: The decoder accepts the valid table forms and rejects the invalid table and array-of-tables redefinitions in the table conformance groups this story owns. target interpreter: /home/barlo/.local/share/uv/tools/drydock-sdd/bin/python3 provisioning: not required return code: 0 stdout: toml-test v2.2.0 [/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/build/.drydock-candidates/da6cd5fc-a4b9-484b-83ed-b3064da473a5/68f0e772-e47a-4935-91a7-79d80b3da850/application/toml-decoder] [no encoder] skipped tests: 789 valid tests:  33 passed,  0 failed encoder tests: no encoder command given invalid tests:  62 passed,  0 failed</p>
+<p>harness: /home/barlo/.local/bin/toml-test toml-test v2.2.0; go1.24.6 linux/amd64; race=false; cgo=true</p>
+<h2>Build summary</h2>
+<p>I&#x27;ll start by inspecting the build directory and the staged sources.The sources are in place. Next I&#x27;ll read the existing parser code to see what&#x27;s already built.The decoder currently rejects table headers and handles only key/value pairs at the root. I need to see how values and arrays are parsed before extending it.The parser handles key/value pairs and dotted keys but has no table headers, arrays, or inline arrays. Before designing changes, I&#x27;ll run the gate to get a baseline and check the harness version.Baseline: all 33 valid cases fail and all 62 invalid cases pass. Let me look at a few failure details to see what the valid cases need.The valid key cases fail because they contain table headers, so the main work is header parsing plus the table/array-of-tables rules. Before editing, I&#x27;ll check which existing tests touch the parser internals I&#x27;m about to change.Existing tests don&#x27;t reach <code>insert</code>, so I can change its internals safely. My plan:</p>
+<ul><li>Keep <code>Table</code>/<code>Array</code>/<code>Scalar</code> as the public tagged model.</li><li>Build an internal node tree during parsing that records how each table came to exist: by header, implicitly as a super-table, or by dotted keys. That is what the redefinition rules need.</li><li>Add header parsing (<code>[table]</code> and <code>[[array]]</code>) and convert the node tree to the public model at the end.</li></ul>
+<p>I&#x27;ll start with the new node model and table logic in <code>tables.go</code>.Next I&#x27;ll update <code>Decode</code> and <code>parseKeyValue</code> in <code>toml.go</code>, add header parsing, and remove the old <code>insert</code>, which now lives in <code>tables.go</code>.Now I&#x27;ll build, vet, and run the Go tests plus the table gate.The gate passes (33/33 valid, 62/62 invalid) and <code>go vet</code>, <code>gofmt</code>, and the existing Go tests are clean. Next I&#x27;ll add Go tests beside the code for the behaviors the story covers, including the rejection cases.I&#x27;ll fix one mislabeled test name, then run the new tests along with the full package.All green on the first run. To make sure the new tests actually executed rather than passing vacuously, I&#x27;ll count their results and confirm the gate still passes with the final code.The gate is green and the Go suite passes, so I&#x27;m reporting success. Nothing was committed.</p>
+<p>Table headers and arrays of tables are now parsed in <code>internal/toml</code>. The table gate passes: 33/33 valid and 62/62 invalid. Before this change, all 33 valid cases failed.</p>
+<p><strong>What changed</strong></p>
+<ul><li><code>internal/toml/tables.go</code> (new): an internal node tree that records how each table came to exist: by header, as an implicit super-table, or by dotted keys. The redefinition rules depend on that origin. The tree is converted to the public <code>Table</code>/<code>Array</code>/<code>Scalar</code> model at the end, so the JSON encoding is unchanged.</li><li><code>internal/toml/toml.go</code>: <code>Decode</code> now tracks the current table and handles <code>[table]</code> and <code>[[array]]</code> headers, with whitespace and quoted parts. <code>insert</code> moved into <code>tables.go</code> and works on the node tree.</li><li><code>internal/toml/tables_test.go</code> (new): 61 subtests covering valid table and array forms and their rejections. Each one decodes, reads the JSON back, and compares the structure.</li></ul>
+<p><strong>Decisions I made</strong></p>
+<ul><li>Dotted keys may not extend an implicit super-table created by an earlier header. For example, <code>[a.b.c]</code> then <code>[a]</code> then <code>b.x = 1</code> is rejected. This follows the TOML 1.0 wording that dotted keys only extend tables &quot;not previously created&quot;. The spec only named header-defined tables, so this is a stricter reading.</li><li>Static-array rejection is not exercised. Inline arrays are still unparsed, so <code>a = []</code> fails earlier as an error. The rule&#x27;s cases pass vacuously in the gate and will need real tests once inline arrays land.</li></ul>
+<p><strong>Checks run</strong></p>
+<ul><li><code>sh sources/stage_test.sh &#x27;&lt;parser-tables pattern&gt;&#x27;</code>: exit 0, 33 valid passed, 62 invalid passed.</li><li><code>gofmt -l .</code>: no output. <code>go vet ./...</code>: clean.</li><li><code>go test -count=1 -race ./...</code>: both packages ok. 61 of the new subtests reported PASS and none FAIL.</li><li>I did not run <code>full_test.sh</code> or other suite slices, since this story&#x27;s scope is scoped.</li></ul>
+<p><code>toml-decoder</code> shows as modified because the gate rebuilds the binary. That was already the case at the start of the session.</p>
+<p>&lt;blueprint-decisions&gt; [{&quot;spec&quot;:&quot;FEATURE-Tables.md&quot;,&quot;severity&quot;:&quot;Low&quot;,&quot;subject&quot;:&quot;Dotted keys extending an implicit super-table&quot;,&quot;decision&quot;:&quot;The spec says dotted keys may not redefine a header-defined table. I also reject dotted keys that extend a table created implicitly by an earlier header, e.g. [a.b.c] then [a] then b.x = 1. This follows TOML 1.0&#x27;s rule that dotted keys only define tables not previously created. Is that acceptable, or should implicit super-tables stay extendable?&quot;}] &lt;/blueprint-decisions&gt;</p>
+<p>RESULT: SUCCESS</p>
+<p>FILES CHANGED:</p>
+<ul><li>internal/toml/toml.go</li><li>internal/toml/tables.go</li><li>internal/toml/tables_test.go</li></ul>
+<p>SUMMARY: Implemented standard <code>[table]</code> headers, implicit super-table creation, redefinition errors, and <code>[[array]]</code> headers in <code>internal/toml</code>. The parser builds an internal node tree that tracks each table&#x27;s origin (header, implicit, or dotted), then converts it to the public tagged model. Gate <code>sh sources/stage_test.sh</code> on the parser-tables pattern exits 0 (33/33 valid, 62/62 invalid). <code>go vet</code>, <code>gofmt</code>, and <code>go test -race ./...</code> pass. Static-array rejection is untested because inline arrays are not yet parsed.</p>
+<p>BLOCKERS:</p>
+<ul><li>None for this story. Inline array values are not yet supported, so the static-array rejection rule cannot be exercised until that story lands.</li></ul></article>
+</main>
+</body>
+</html>

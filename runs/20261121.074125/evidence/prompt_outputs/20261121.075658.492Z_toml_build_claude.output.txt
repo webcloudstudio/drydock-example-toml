@@ -1,0 +1,43 @@
+I'll start by inspecting the build directory and the staged sources.The sources are in place. Next I'll read the existing parser code to see what's already built.The decoder currently rejects table headers and handles only key/value pairs at the root. I need to see how values and arrays are parsed before extending it.The parser handles key/value pairs and dotted keys but has no table headers, arrays, or inline arrays. Before designing changes, I'll run the gate to get a baseline and check the harness version.Baseline: all 33 valid cases fail and all 62 invalid cases pass. Let me look at a few failure details to see what the valid cases need.The valid key cases fail because they contain table headers, so the main work is header parsing plus the table/array-of-tables rules. Before editing, I'll check which existing tests touch the parser internals I'm about to change.Existing tests don't reach `insert`, so I can change its internals safely. My plan:
+
+- Keep `Table`/`Array`/`Scalar` as the public tagged model.
+- Build an internal node tree during parsing that records how each table came to exist: by header, implicitly as a super-table, or by dotted keys. That is what the redefinition rules need.
+- Add header parsing (`[table]` and `[[array]]`) and convert the node tree to the public model at the end.
+
+I'll start with the new node model and table logic in `tables.go`.Next I'll update `Decode` and `parseKeyValue` in `toml.go`, add header parsing, and remove the old `insert`, which now lives in `tables.go`.Now I'll build, vet, and run the Go tests plus the table gate.The gate passes (33/33 valid, 62/62 invalid) and `go vet`, `gofmt`, and the existing Go tests are clean. Next I'll add Go tests beside the code for the behaviors the story covers, including the rejection cases.I'll fix one mislabeled test name, then run the new tests along with the full package.All green on the first run. To make sure the new tests actually executed rather than passing vacuously, I'll count their results and confirm the gate still passes with the final code.The gate is green and the Go suite passes, so I'm reporting success. Nothing was committed.
+
+Table headers and arrays of tables are now parsed in `internal/toml`. The table gate passes: 33/33 valid and 62/62 invalid. Before this change, all 33 valid cases failed.
+
+**What changed**
+- `internal/toml/tables.go` (new): an internal node tree that records how each table came to exist: by header, as an implicit super-table, or by dotted keys. The redefinition rules depend on that origin. The tree is converted to the public `Table`/`Array`/`Scalar` model at the end, so the JSON encoding is unchanged.
+- `internal/toml/toml.go`: `Decode` now tracks the current table and handles `[table]` and `[[array]]` headers, with whitespace and quoted parts. `insert` moved into `tables.go` and works on the node tree.
+- `internal/toml/tables_test.go` (new): 61 subtests covering valid table and array forms and their rejections. Each one decodes, reads the JSON back, and compares the structure.
+
+**Decisions I made**
+- Dotted keys may not extend an implicit super-table created by an earlier header. For example, `[a.b.c]` then `[a]` then `b.x = 1` is rejected. This follows the TOML 1.0 wording that dotted keys only extend tables "not previously created". The spec only named header-defined tables, so this is a stricter reading.
+- Static-array rejection is not exercised. Inline arrays are still unparsed, so `a = []` fails earlier as an error. The rule's cases pass vacuously in the gate and will need real tests once inline arrays land.
+
+**Checks run**
+- `sh sources/stage_test.sh '<parser-tables pattern>'`: exit 0, 33 valid passed, 62 invalid passed.
+- `gofmt -l .`: no output. `go vet ./...`: clean.
+- `go test -count=1 -race ./...`: both packages ok. 61 of the new subtests reported PASS and none FAIL.
+- I did not run `full_test.sh` or other suite slices, since this story's scope is scoped.
+
+`toml-decoder` shows as modified because the gate rebuilds the binary. That was already the case at the start of the session.
+
+<blueprint-decisions>
+[{"spec":"FEATURE-Tables.md","severity":"Low","subject":"Dotted keys extending an implicit super-table","decision":"The spec says dotted keys may not redefine a header-defined table. I also reject dotted keys that extend a table created implicitly by an earlier header, e.g. [a.b.c] then [a] then b.x = 1. This follows TOML 1.0's rule that dotted keys only define tables not previously created. Is that acceptable, or should implicit super-tables stay extendable?"}]
+</blueprint-decisions>
+
+RESULT: SUCCESS
+
+FILES CHANGED:
+- internal/toml/toml.go
+- internal/toml/tables.go
+- internal/toml/tables_test.go
+
+SUMMARY:
+Implemented standard `[table]` headers, implicit super-table creation, redefinition errors, and `[[array]]` headers in `internal/toml`. The parser builds an internal node tree that tracks each table's origin (header, implicit, or dotted), then converts it to the public tagged model. Gate `sh sources/stage_test.sh` on the parser-tables pattern exits 0 (33/33 valid, 62/62 invalid). `go vet`, `gofmt`, and `go test -race ./...` pass. Static-array rejection is untested because inline arrays are not yet parsed.
+
+BLOCKERS:
+- None for this story. Inline array values are not yet supported, so the static-array rejection rule cannot be exercised until that story lands.

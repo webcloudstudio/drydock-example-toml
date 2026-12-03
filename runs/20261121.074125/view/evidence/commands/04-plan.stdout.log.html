@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/commands/04-plan.stdout.log</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/commands/04-plan.stdout.log</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/commands/04-plan.stdout.log">Raw file</a></div></header>
+<article class="doc"><pre>Drydock 0.9.0  Copyright (c) 2026 Web Cloud Studio. All rights reserved.
+2026-11-21 02:42:32 EST  Calling CLAUDE/haiku (plan · topology)...
+  Claude session: start id=0fe3a670-2267-487e-b65e-80e8c036f64a
+  Completed CLAUDE/claude-haiku-5-5 (plan · topology)  rc=0
+========================================================================
+PLAN PROGRESS  ·  STAGE 1 · TOPOLOGY
+========================================================================
+Topology Created:  True
+Blueprints Created: 0 / 10
+Manifest Created:  False
+Blueprints Remaining: 10
+Batch Result:       Topology accepted
+========================================================================
+[plan] blueprint prompt: 67,250 estimated tokens (target 50,000)
+2026-11-21 02:43:34 EST  Calling CLAUDE/haiku (plan · blueprint batch 1)...
+  Claude session: start id=071c7438-75f6-4fda-9e00-cbc78b30ebdb
+  Completed CLAUDE/claude-haiku-5-5 (plan · blueprint batch 1)  rc=0
+========================================================================
+PLAN PROGRESS  ·  STAGE 2 · BLUEPRINT BATCH 1
+========================================================================
+Topology Created:  True
+Blueprints Created: 5 / 10
+Manifest Created:  False
+Blueprints Remaining: 5
+Batch Result:       Accepted 5 Blueprint(s)
+========================================================================
+[plan] blueprint prompt: 67,530 estimated tokens (target 50,000)
+2026-11-21 02:45:59 EST  Calling CLAUDE/haiku (plan · blueprint batch 2)...
+  Claude session: start id=e763c3a5-61d4-4128-b981-20c255148721
+  Completed CLAUDE/claude-haiku-5-5 (plan · blueprint batch 2)  rc=0
+========================================================================
+PLAN PROGRESS  ·  STAGE 2 · BLUEPRINT BATCH 2
+========================================================================
+Topology Created:  True
+Blueprints Created: 10 / 10
+Manifest Created:  False
+Blueprints Remaining: 0
+Batch Result:       Accepted 5 Blueprint(s)
+========================================================================
+========================================================================
+PLAN PROGRESS  ·  STAGE 3 · MANIFEST
+========================================================================
+Topology Created:  True
+Blueprints Created: 10 / 10
+Manifest Created:  True
+Blueprints Remaining: 0
+Batch Result:       Manifest validated and serialized
+========================================================================
+2026-11-21 02:46:55 EST  Calling CLAUDE/haiku (lineage_attribute)...
+  Completed CLAUDE/claude-haiku-5-5 (lineage_attribute)  rc=0
+2026-11-21 02:47:37 EST  Calling CLAUDE/haiku (lineage_attribute)...
+  Completed CLAUDE/claude-haiku-5-5 (lineage_attribute)  rc=0
+2026-11-21 02:47:49 EST  Calling CLAUDE/haiku (lineage_attribute)...
+  Completed CLAUDE/claude-haiku-5-5 (lineage_attribute)  rc=0
+2026-11-21 02:48:05 EST  Calling CLAUDE/haiku (lineage_attribute)...
+  Completed CLAUDE/claude-haiku-5-5 (lineage_attribute)  rc=0
+2026-11-21 02:48:17 EST  Calling CLAUDE/haiku (lineage_attribute)...
+  Completed CLAUDE/claude-haiku-5-5 (lineage_attribute)  rc=0
+2026-11-21 02:48:29 EST  Calling CLAUDE/haiku (lineage_attribute)...
+  Completed CLAUDE/claude-haiku-5-5 (lineage_attribute)  rc=0
+2026-11-21 02:48:43 EST  Calling CLAUDE/haiku (lineage_attribute)...
+  Completed CLAUDE/claude-haiku-5-5 (lineage_attribute)  rc=0
+
+Mode: OVERWRITE (Blueprint specs regenerated from analysis)
+Provider: claude / haiku
+Graph: 0 features, 10 stories, 0 spikes, 0 acceptance gates
+Warnings: 2
+Outcome: updated
+Execution: 20261121.074232.088Z-606bf942
+Elapsed: 6 minutes 32 seconds
+Review: /home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/workspace/targets/toml/QuarterDeck
+
+Planning warnings:
+  - ARCHITECTURE.md [architecture-packages-build] uses undeclared executable=go; no per-criterion Requires declaration; project selection in Rigging or TECHNOLOGY_STACK.md is separate
+  - FEATURE-Boundaries.md [boundaries-invalid-utf8] uses undeclared executable=go; no per-criterion Requires declaration; project selection in Rigging or TECHNOLOGY_STACK.md is separate
+Target - committed project workspace git store
+</pre></article>
+</main>
+</body>
+</html>

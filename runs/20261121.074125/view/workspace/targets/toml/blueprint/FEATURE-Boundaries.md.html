@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/toml/blueprint/FEATURE-Boundaries.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/toml/blueprint/FEATURE-Boundaries.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/toml/blueprint/FEATURE-Boundaries.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 32434f99-8e19-4f5a-ac2e-188b143e46a2 drydock_core_id: 32434f99-8e19-4f5a-ac2e-188b143e46a2</p>
+<hr>
+<h1>FEATURE: TOML Comments, Control Characters, and Encoding</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261121 V1</td></tr><tr><td>Description</td><td>Comment syntax, disallowed control characters, and UTF-8 validation of the input document.</td></tr><tr><td>Depends On</td><td>FEATURE-Decoder.md</td></tr><tr><td>Provides</td><td>—</td></tr><tr><td>Phase</td><td>3</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p><code>internal/toml</code> treats a hash outside a string as the start of a comment, enforces the control-character rules the specification names, and requires valid UTF-8 input.</p>
+<h2>Behavior</h2>
+<ul><li>A hash outside a string starts a comment that runs to the end of the line or end of file. A comment may end the document with or without a trailing newline.</li><li>A tab is allowed inside a comment. Other control characters (U+0000 to U+0008, U+000A to U+001F, U+007F) are parse errors in a comment, a literal string, or a basic string.</li><li>Input that is not valid UTF-8 is a parse error, including invalid bytes inside a comment.</li><li>A comment directly after a literal value with no whitespace is valid.</li></ul>
+<h2>Interface</h2>
+<ul><li>Consumes <code>toml.Decode</code>; produces no new tagged types.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC boundaries-comment-valid ===<br>Intent: Comments at end of file, with or without a trailing newline, and comments containing a tab or non-ASCII text leave the document value unchanged.<br>Encoding: utf-8</p>
+<p>from drydock_go import cli_runner import json</p>
+<p>expected_value = &quot;1&quot; sources = [ &quot;a = 1 # note&quot;, &quot;a = 1 # note\n&quot;, &quot;a = 1 # tab\tinside\n&quot;, &quot;a = 1 # caf\u00e9 \u4e2d\n&quot;, ] for source in sources: code, out, err = cli_runner(input=source) assert code == 0, (source, code, out, err) assert json.loads(out) == {&quot;a&quot;: {&quot;type&quot;: &quot;integer&quot;, &quot;value&quot;: expected_value}}, (source, out) === END AC boundaries-comment-valid ===</p>
+<p>=== AC boundaries-comment-after-literal ===<br>Intent: A comment written directly after a basic string with no whitespace is accepted.</p>
+<p>from drydock_go import cli_runner import json</p>
+<p>expected_value = &quot;x&quot; source = &#x27;a = &quot;x&quot;# note\n&#x27; code, out, err = cli_runner(input=source) assert code == 0, (code, out, err) assert json.loads(out) == {&quot;a&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;value&quot;: expected_value}}, out === END AC boundaries-comment-after-literal ===</p>
+<p>=== AC boundaries-control-rejected ===<br>Intent: Disallowed control characters in a comment, a literal string, and a basic string are each rejected with failure status and empty stdout.</p>
+<p>from drydock_go import cli_runner</p>
+<p>sources = [ &quot;a = 1 # bell\x07\n&quot;, &quot;a = 1 # del\x7f\n&quot;, &quot;a = &#x27;x\x01&#x27;\n&quot;, &#x27;a = &quot;x\x01&quot;\n&#x27;, ] for source in sources: code, out, err = cli_runner(input=source) assert code == 1, (source, code, out, err) assert out == &quot;&quot;, (source, out, err) === END AC boundaries-control-rejected ===</p>
+<p>=== AC boundaries-invalid-utf8 ===<br>Intent: Input bytes that are not valid UTF-8 are rejected, whether they appear in a value or in a comment.</p>
+<p>import subprocess</p>
+<p>build = subprocess.run( [&quot;go&quot;, &quot;build&quot;, &quot;-o&quot;, &quot;toml-decoder&quot;, &quot;./cmd/toml-decoder&quot;], capture_output=True, text=True, ) print(build.stdout) print(build.stderr) assert build.returncode == 0, build.returncode</p>
+<p>payloads = [ b&#x27;a = &quot;\xff&quot;\n&#x27;, b&quot;a = 1 # \xff\n&quot;, ] for payload in payloads: result = subprocess.run([&quot;./toml-decoder&quot;], input=payload, capture_output=True) print(result.stderr) assert result.returncode == 1, (payload, result.returncode) assert result.stdout == b&quot;&quot;, (payload, result.stdout) === END AC boundaries-invalid-utf8 ===</p>
+<p>=== AC boundaries-stage-gate ===<br>Intent: The comment, control-character, and encoding cases pass their governed slice of the authoritative conformance suite.<br>Suite: scoped</p>
+<p>import subprocess</p>
+<p>pattern = ( &quot;valid/comment/after-literal-no-ws,valid/comment/at-eof,valid/comment/at-eof2,&quot; &quot;valid/comment/noeol,valid/comment/nonascii,invalid/control/<strong>,invalid/encoding/</strong>&quot; ) result = subprocess.run( [&quot;sh&quot;, &quot;sources/stage_test.sh&quot;, pattern], capture_output=True, text=True, ) print(result.stdout) print(result.stderr) assert result.returncode == 0, result.returncode === END AC boundaries-stage-gate ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>Reject control characters the specification names in every context it names them.</li><li>Never accept invalid UTF-8 input.</li><li>Never filter, skip, or reinterpret suite cases to pass the boundary gate.</li></ul></article>
+</main>
+</body>
+</html>

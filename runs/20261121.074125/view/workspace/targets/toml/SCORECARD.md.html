@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/toml/SCORECARD.md</title>
+<link rel="stylesheet" href="../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/toml/SCORECARD.md</h1><div class="filenav"><a href="../../../../index.html">&larr; Report</a><a href="../../../../workspace/targets/toml/SCORECARD.md">Raw file</a></div></header>
+<article class="doc"><h1>Scorecard: toml</h1>
+<h2>Specification</h2>
+<blockquote><p><strong>NOT YET RUN</strong> drydock score spec toml</p></blockquote>
+<h2>Acceptance</h2>
+<blockquote><p><strong>PASSED</strong> drydock score ac toml · 2026-11-21T08:01:53.475+00:00</p></blockquote>
+<p>PASS 23   FAIL 0   UNVERIFIED 0   PREPASSED 6   (29 AC total)</p>
+<h2>Build</h2>
+<blockquote><p><strong>RECORDED</strong> drydock score build toml</p></blockquote>
+<p>Blocks: 6   Repaired: 0   Failed: 0<br>Tokens: 4,310,946 (cached 4,170,645, output 140,143)   Cache hit rate: 100.0%</p>
+<h2>Release</h2>
+<blockquote><p><strong>RELEASED</strong> drydock score release toml · 2026-11-21T08:01:59.740+00:00</p></blockquote>
+<ul><li>Verdict: PASSED</li></ul>
+<p>toml: PASSED — 1 of 1</p>
+<p>st-001  MET       governed_gate full: argv [sh, sources/full_test.sh], return_code 0, outcome PASS, timed_out false; stdout: valid tests 205 passed, 0 failed; invalid tests 474 passed, 0 failed; encoder tests not run (no encoder command given), which the criterion does not require reported: Build directory has uncommitted changes</p>
+<h2>Project acceptance</h2>
+<div class="scroll"><table><thead><tr><th>ID</th><th>Type</th><th>Criterion</th><th>Verdict</th><th>Observed</th></tr></thead><tbody><tr><td>st-001</td><td>technical</td><td>The completed parser shall make sh sources/full_test.sh exit zero; that script&#x27;s exit status is the sole acceptance verdict.</td><td>MET</td><td>governed_gate full: argv [sh, sources/full_test.sh], return_code 0, outcome PASS, timed_out false; stdout: valid tests 205 passed, 0 failed; invalid tests 474 passed, 0 failed; encoder tests not run (no encoder command given), which the criterion does not require</td></tr></tbody></table></div>
+<p><strong>Advisory warnings:</strong></p>
+<ul><li>Build directory has uncommitted changes</li></ul>
+<p><strong>Ranked improvements:</strong></p>
+<ol><li>Commit the uncommitted changes in the build directory (reported as dirty, with the toml-decoder entry modified) so the graded artifact matches a recorded commit and the verdict is reproducible from identity alone.</li><li>Add observable criteria beyond the single exit-status gate, such as the decoder rejecting malformed TOML with a non-zero exit, or decoding a sample document to JSON with expected values. The current criterion is satisfied by any binary that passes the external suite and says nothing about behavior the suite does not cover.</li><li>If encoding is in scope, supply an encoder command so the encoder tests run; the gate currently reports &#x27;no encoder&#x27; and that part of the conformance surface is unexercised.</li></ol></article>
+</main>
+</body>
+</html>

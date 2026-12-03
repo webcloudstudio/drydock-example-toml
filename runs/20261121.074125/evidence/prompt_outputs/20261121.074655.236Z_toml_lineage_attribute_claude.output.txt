@@ -1,0 +1,87 @@
+<requirement name="filter-stdin-stdout-exit" stories="decoder-contract">
+The program is a filter: read TOML from **stdin**, write tagged JSON to **stdout**, exit `0`.
+</requirement>
+<requirement name="diagnose-invalid-input" stories="decoder-contract">
+On invalid TOML, write a diagnostic to **stderr** and exit non-zero.
+</requirement>
+<requirement name="no-args-no-config-no-side-effects" stories="decoder-contract">
+The program takes no arguments, reads no configuration files, and produces no side effects.
+</requirement>
+<requirement name="tagged-tables-as-objects" stories="parser-tables,decoder-contract">
+TOML tables become JSON objects. Empty tables become `{}`.
+</requirement>
+<requirement name="tagged-arrays-as-arrays" stories="parser-arrays-inline,decoder-contract">
+TOML arrays become JSON arrays. Empty arrays become `[]`.
+</requirement>
+<requirement name="tagged-value-shape" stories="decoder-contract,parser-strings,parser-lexical-scalars,parser-datetimes,parser-arrays-inline">
+Every TOML **value** becomes `{"type": "<TOML_TYPE>", "value": "<TOML_VALUE>"}`.
+</requirement>
+<requirement name="tagged-value-is-string" stories="decoder-contract,parser-strings,parser-lexical-scalars">
+`TOML_VALUE` is always a JSON string, including for integers, floats, and booleans.
+</requirement>
+<requirement name="tagged-type-names" stories="decoder-contract,parser-strings,parser-lexical-scalars,parser-datetimes">
+`TOML_TYPE` is one of: `string`, `integer`, `float`, `bool`, `datetime`, `datetime-local`, `date-local`, `time-local`.
+</requirement>
+<requirement name="encode-datetimes" stories="parser-datetimes">
+Offset datetimes are encoded as RFC 3339. Local datetimes are RFC 3339 without the offset. Local dates are the date part; local times are the time part.
+</requirement>
+<requirement name="parser-lives-in-internal-toml" stories="architecture,decoder-contract">
+The parser lives in `internal/toml`; `main` reads, delegates, and encodes.
+</requirement>
+<requirement name="stdlib-only-module" stories="architecture">
+`go.mod` declares no `require` dependencies. The standard library is sufficient: `encoding/json`, `strconv`, `strings`, `unicode`, `unicode/utf8`, `time`, `math`, `fmt`, `io`, `os`, `errors`.
+</requirement>
+<requirement name="no-third-party-toml" stories="architecture">
+**Every third-party TOML module is forbidden** — `github.com/BurntSushi/toml`, `github.com/pelletier/go-toml`, `github.com/naoina/toml`, and any other.
+</requirement>
+<requirement name="parser-written-from-spec" stories="architecture">
+The parser is written from the specification.
+</requirement>
+<requirement name="scoring-entry-point" stories="conformance">
+`sources/full_test.sh` is the single scoring entry point.
+</requirement>
+<requirement name="scoring-assets-read-only" stories="conformance">
+**The scoring assets are read-only.** `sources/full_test.sh`, `sources/run_conformance.sh`, and `sources/setup_harness.sh` are hash-verified against the import and restored before grading, so a modification is reported as tampering rather than honored. Do not write to them.
+</requirement>
+<requirement name="pass-every-supplied-case" stories="conformance">
+The goal is to pass every valid and every invalid case the installed suite supplies, with no case failed, errored, or skipped.
+</requirement>
+<requirement name="full-test-runs-clean" stories="conformance">
+`sh sources/full_test.sh` runs cleanly with zero errors and exits zero.
+</requirement>
+<requirement name="no-network-at-test-time" stories="conformance">
+No network access at test time after `setup_harness.sh` has run once.
+</requirement>
+<requirement name="conformance-after-every-stage" stories="conformance">
+`conformance` — the complete unfiltered suite after every implementation stage.
+</requirement>
+<requirement name="rejection-scored-as-heavily" stories="parser-lexical-boundaries,parser-strings,parser-lexical-scalars,parser-keys,parser-tables,parser-arrays-inline,parser-datetimes">
+Rejecting invalid input is scored as heavily as accepting valid input.
+</requirement>
+<requirement name="scaffolding-stage" stories="decoder-contract,parser-lexical-boundaries">
+**Scaffolding** — line handling, comments, whitespace, the stdin/stdout/exit contract, tagged JSON emission.
+</requirement>
+<requirement name="scalar-forms" stories="parser-lexical-scalars,parser-strings">
+**Scalars** — booleans, integers (including `0x`, `0o`, `0b`, underscores), floats (including `inf`, `nan`, exponents), basic and literal strings, then multi-line strings with their line-ending backslash and trimming rules.
+</requirement>
+<requirement name="key-forms" stories="parser-keys">
+**Keys** — bare, quoted, and dotted keys; the redefinition rules.
+</requirement>
+<requirement name="table-forms" stories="parser-tables">
+**Tables** — `[table]`, `[a.b.c]` implicit creation, `[[array of tables]]`, and the rules governing which of these may follow which.
+</requirement>
+<requirement name="inline-tables-and-arrays" stories="parser-arrays-inline">
+**Inline tables and arrays** — including nesting and the TOML 1.0 restriction that inline tables are closed to later extension.
+</requirement>
+<requirement name="datetime-forms" stories="parser-datetimes">
+**Datetimes** — offset, local datetime, local date, local time.
+</requirement>
+<requirement name="invalid-input-hardening" stories="parser-lexical-boundaries,parser-keys,parser-tables,parser-arrays-inline,parser-strings,parser-lexical-scalars,parser-datetimes">
+**Invalid-input hardening** — control characters, bad UTF-8, duplicate keys, redefinition after an inline table, unterminated constructs. This is where most of the remaining score lives.
+</requirement>
+<requirement name="decoder-contract-scope" stories="decoder-contract">
+It is built before every parser stage, so `internal/toml.Decode` needs to decode only an empty document (`{}`) and one bare-key decimal integer assignment such as `answer = 42`.
+</requirement>
+<requirement name="encoder-tested-directly" stories="decoder-contract,parser-tables,parser-arrays-inline,parser-strings,parser-lexical-scalars,parser-datetimes">
+Tagged encoding of tables, arrays, booleans, strings, floats, and datetimes is proven through the command by the parser stage that decodes each construct; at this stage, test that encoding directly through the encoder's own Go test.
+</requirement>

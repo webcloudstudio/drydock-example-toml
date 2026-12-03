@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompt_outputs/20261121.074559.139Z_toml_plan_claude.output.txt</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompt_outputs/20261121.074559.139Z_toml_plan_claude.output.txt</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompt_outputs/20261121.074559.139Z_toml_plan_claude.output.txt">Raw file</a></div></header>
+<article class="doc"><pre>=== BEGIN ARTIFACT FEATURE-Keys.md ===
+# FEATURE: Keys
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261121 V1 |
+| Description | Bare, quoted, and dotted key forms, and the key-definition rules that govern redefinition, for the `toml.Decode` parser. |
+
+## Purpose
+
+`toml.Decode` accepts every valid TOML key form and rejects malformed keys and conflicting key definitions. Key handling is built on the decoder-contract command and extends `internal/toml`.
+
+## Behavior
+
+### Key forms
+
+- A bare key contains only ASCII letters, ASCII digits, underscores, and dashes. A bare key made only of digits, such as `1234`, is a string key.
+- A bare key must be non-empty. An empty bare key is invalid.
+- A quoted key follows the basic string rules of FEATURE-Strings (double-quoted, with escapes) or the literal string rules (single-quoted, with no escapes). An empty quoted key is valid and names the empty key.
+- A dotted key joins bare and quoted keys with `.`. Whitespace around each dot-separated part is ignored. Indentation is whitespace.
+- Keys are case-sensitive. A bare key and a quoted key with identical content name the same key.
+
+### Key definition
+
+- A key defined directly by a key/value pair may not be defined again in the same table.
+- A dotted key creates each intermediate table that does not already exist. It may extend a table that an earlier dotted key created implicitly.
+- A dotted key may not turn an integer or other non-table value into a table. `fruit.apple = 1` followed by `fruit.apple.smooth = true` is invalid.
+- A key/value pair must be followed by a newline or end of file.
+- A dotted key whose parts are digit-only bare keys, such as `3.14159 = &quot;pi&quot;`, is a two-part dotted key with string parts `3` and `14159`. It is not a float.
+- Redefinition of tables that are defined by `[table]` headers is governed by FEATURE-Tables.
+
+## Questions
+
+- Assumption: the supplied `sources/stage_test.sh` takes one pattern argument and supplies no listing flag, so this story declares no `Probe:`. The gate runs its own selected pattern directly, and the pattern is the one the ledger names.
+
+## Programmatic Acceptance
+
+=== AC parser-keys-gate ===
+Intent: The decoder accepts the valid key forms and rejects the invalid key forms in the key conformance groups this story owns.
+Suite: scoped
+
+import subprocess
+
+PATTERN = &quot;valid/key/dotted-01,valid/key/dotted-02,valid/key/empty-01,valid/key/empty-02,valid/key/empty-03,valid/key/equals-nospace,valid/key/numeric-01,valid/key/numeric-02,valid/key/numeric-03,valid/key/numeric-04,valid/key/numeric-05,valid/key/numeric-06,valid/key/numeric-07,valid/key/numeric-08,valid/key/quoted-unicode,valid/key/special-chars,valid/key/special-word,valid/key/zero,invalid/key/**&quot;
+result = subprocess.run(
+    [&quot;sh&quot;, &quot;sources/stage_test.sh&quot;, PATTERN],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0, result.returncode
+=== END AC parser-keys-gate ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- The decoder uses the Go standard library only. No third-party TOML or other module is imported.
+- The parser is written from `sources/toml-v1.0.0.md`, not from an existing TOML library.
+- Suite cases are never filtered, skipped, or reinterpreted. This story runs only its own pattern.
+- Invalid input writes nothing to stdout.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-Tables.md ===
+# FEATURE: Tables
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261121 V1 |
+| Description | Standard `[table]` headers, implicit super-table creation, redefinition rules, and arrays of tables for the `toml.Decode` parser. |
+
+## Purpose
+
+`toml.Decode` builds the table structure of a TOML document from `[table]` headers and `[[array]]` headers. It rejects headers that redefine a table or conflict with an array of tables. It builds on the key rules of FEATURE-Keys.
+
+## Behavior
+
+### Standard tables
+
+- A `[table]` header uses the key rules of FEATURE-Keys. Dotted and quoted header names are valid, and whitespace around each part is ignored, so `[ g .  h  . i ]` names `g.h.i`.
+- A table defined by a header may be defined only once. A repeated header is invalid.
+- Super-tables are created implicitly. `[x.y.z.w]` alone creates `x`, `x.y`, and `x.y.z`.
+- A later header may define a super-table of an earlier table. `[x]` after `[x.y.z.w]` is valid.
+- Dotted keys may not redefine a table that a `[table]` header defined.
+- A `[table]` header may define a sub-table of a table that dotted keys created.
+- Empty tables are valid.
+- Key/value pairs within a table are not ordered. The decoded structure does not depend on their order.
+
+### Arrays of tables
+
+- A `[[name]]` header appends a new table element to the array `name`. The first occurrence creates the array.
+- A reference to an array of tables, including a later `[name.sub]` header or dotted key, points to the most recently defined element.
+- A parent that is an array element must already exist before a child table or array of tables can be defined under it.
+
+### Rejected combinations
+
+- Defining a normal table with the name of an existing array of tables is invalid.
+- Defining an array of tables with the name of an existing normal table is invalid.
+- Appending an array of tables to a statically defined array, including an empty one, is invalid.
+- A table header that conflicts with an earlier array of tables is invalid. A `[[fruits.physical]]` after a `[fruits.physical]` table is also invalid.
+
+## Questions
+
+- Assumption: the supplied `sources/stage_test.sh` takes one pattern argument and supplies no listing flag, so this story declares no `Probe:`. The gate runs its own selected pattern directly.
+
+## Programmatic Acceptance
+
+=== AC parser-tables-gate ===
+Intent: The decoder accepts the valid table forms and rejects the invalid table and array-of-tables redefinitions in the table conformance groups this story owns.
+Suite: scoped
+
+import subprocess
+
+PATTERN = &quot;valid/table/**,valid/key/dotted-03,valid/key/space,valid/key/escapes,valid/key/dotted-empty,valid/key/dotted-04,valid/key/alphanum,valid/key/case-sensitive,valid/key/like-date,valid/key/quoted-dots,invalid/table/**&quot;
+result = subprocess.run(
+    [&quot;sh&quot;, &quot;sources/stage_test.sh&quot;, PATTERN],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0, result.returncode
+=== END AC parser-tables-gate ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- The decoder uses the Go standard library only. No third-party TOML or other module is imported.
+- The parser is written from `sources/toml-v1.0.0.md`, not from an existing TOML library.
+- Suite cases are never filtered, skipped, or reinterpreted. This story runs only its own patterns.
+- Invalid input writes nothing to stdout.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-Containers.md ===
+# FEATURE: Containers
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261121 V1 |
+| Description | Arrays of any value type, and single-line inline tables with closure rules, for the `toml.Decode` parser. |
+
+## Purpose
+
+`toml.Decode` parses TOML arrays and inline tables. Inline tables are closed to later extension, so the decoder rejects any later statement that adds to or redefines them. This story depends on the table rules of FEATURE-Tables.
+
+## Behavior
+
+### Arrays
+
+- An array holds values of any TOML type. Mixed types and nested arrays are valid.
+- Whitespace inside the brackets is ignored.
+- An array may span lines. Newlines and comments may appear before values, before commas, and before the closing bracket.
+- One trailing comma is permitted after the last value.
+- An empty array is valid.
+
+### Inline tables
+
+- An inline table is written on a single line between `{` and `}`.
+- It holds zero or more comma-separated key/value pairs. Each pair uses the key rules of FEATURE-Keys, and dotted keys are valid inside it.
+- A trailing comma after the last pair is invalid.
+- A newline between the braces is invalid unless it appears within a value.
+- A value of any type may appear inside an inline table, including another inline table.
+
+### Closure
+
+- Inline tables are fully self-contained. A later statement may not add keys or sub-tables to an inline table. `type = { name = &quot;Nail&quot; }` followed by `type.edible = false` is invalid.
+- An inline table may not be used to add keys to a table that is already defined. `type.name = &quot;Nail&quot;` followed by `type = { edible = false }` is invalid.
+- A `[table]` header may not redefine a table that an inline table assigned. `[product]` with `type = { name = &quot;Nail&quot; }`, followed by `[product.type]`, is invalid.
+
+## Questions
+
+- Assumption: the supplied `sources/stage_test.sh` takes one pattern argument and supplies no listing flag, so this story declares no `Probe:`. The gate runs its own selected pattern directly.
+
+## Programmatic Acceptance
+
+=== AC parser-arrays-inline-gate ===
+Intent: The decoder accepts the valid array, inline-table, and comment-placement forms and rejects the invalid array and inline-table forms in the container conformance groups this story owns.
+Suite: scoped
+
+import subprocess
+
+PATTERN = &quot;valid/array/**,valid/inline-table/**,valid/comment/everywhere,valid/comment/tricky,valid/key/start,invalid/array/**,invalid/inline-table/**&quot;
+result = subprocess.run(
+    [&quot;sh&quot;, &quot;sources/stage_test.sh&quot;, PATTERN],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0, result.returncode
+=== END AC parser-arrays-inline-gate ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- The decoder uses the Go standard library only. No third-party TOML or other module is imported.
+- The parser is written from `sources/toml-v1.0.0.md`, not from an existing TOML library.
+- Suite cases are never filtered, skipped, or reinterpreted. This story runs only its own patterns.
+- Invalid input writes nothing to stdout.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-Datetimes.md ===
+# FEATURE: Datetimes
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261121 V1 |
+| Description | Offset date-time, local date-time, local date, and local time forms, with millisecond precision and truncation, for the `toml.Decode` parser. |
+
+## Purpose
+
+`toml.Decode` recognizes the four TOML datetime forms and rejects malformed or out-of-range values. It encodes each one in the tagged JSON form defined by `sources/INSTRUCTIONS.md`.
+
+## Behavior
+
+### Forms
+
+- An offset date-time is an RFC 3339 date and time with a UTC `Z` or a `+HH:MM` / `-HH:MM` offset. Example: `1979-05-27T07:32:00Z`.
+- A space may replace the `T` delimiter between date and time in an offset date-time.
+- A local date-time is an RFC 3339 date and time with no offset. Example: `1979-05-27T07:32:00`.
+- A local date is the date part alone. Example: `1979-05-27`.
+- A local time is the time part alone. Example: `07:32:00`.
+- Each time form may carry fractional seconds.
+
+### Precision
+
+- Millisecond precision is required. Fractional seconds keep at most three digits.
+- Digits beyond the third are truncated, not rounded. For example, `00:32:00.999999` keeps `.999` and never becomes `.000` or `01`.
+
+### Encoding
+
+- An offset date-time is encoded as RFC 3339 with its offset. Its type is `datetime`.
+- A local date-time is encoded as RFC 3339 without an offset. Its type is `datetime-local`.
+- A local date is encoded as its date part. Its type is `date-local`.
+- A local time is encoded as its time part. Its type is `time-local`.
+- Every encoded datetime value is a JSON string in the tagged form `{&quot;type&quot;: &quot;&lt;TYPE&gt;&quot;, &quot;value&quot;: &quot;&lt;VALUE&gt;&quot;}`.
+
+### Rejection
+
+- Out-of-range components, such as a month or day outside the calendar range, or an hour or minute outside its range, are invalid.
+- Malformed forms, such as missing components, wrong separators, or a missing offset sign, are invalid.
+
+## Questions
+
+- Assumption: the exact string spelling of truncated fractional seconds in the encoded value is determined by the conformance suite&#x27;s expected output. This feature does not invent an encoding beyond the millisecond truncation rule.
+- Assumption: the supplied `sources/stage_test.sh` takes one pattern argument and supplies no listing flag, so this story declares no `Probe:`. The gate runs its own selected pattern directly.
+
+## Programmatic Acceptance
+
+=== AC parser-datetimes-gate ===
+Intent: The decoder accepts the valid offset, local, and time datetime forms and rejects the invalid datetime forms in the datetime conformance groups this story owns.
+Suite: scoped
+
+import subprocess
+
+PATTERN = &quot;valid/datetime/**,invalid/datetime/**,invalid/local-date/**,invalid/local-datetime/**,invalid/local-time/**&quot;
+result = subprocess.run(
+    [&quot;sh&quot;, &quot;sources/stage_test.sh&quot;, PATTERN],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0, result.returncode
+=== END AC parser-datetimes-gate ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- The decoder uses the Go standard library only. The `time` package is permitted. No third-party TOML or other module is imported.
+- The parser is written from `sources/toml-v1.0.0.md`, not from an existing TOML library.
+- Fractional seconds are truncated to millisecond precision and never rounded.
+- Suite cases are never filtered, skipped, or reinterpreted. This story runs only its own patterns.
+- Invalid input writes nothing to stdout.
+=== END ARTIFACT ===
+=== BEGIN ARTIFACT FEATURE-Conformance.md ===
+# FEATURE: Conformance
+
+| Field       | Value |
+|-------------|-------|
+| Version     | 20261121 V1 |
+| Description | The complete unfiltered toml-test conformance suite, run as the terminal verification of the assembled decoder command. |
+
+## Purpose
+
+This is the terminal story. It is the last story in the build order, and every implementation story precedes it. It verifies the assembled `./cmd/toml-decoder` command against the whole supplied suite. It owns no parsing behavior.
+
+## Behavior
+
+- The scoring entry point `sources/full_test.sh` builds `./cmd/toml-decoder` and then runs the complete suite unfiltered.
+- The suite&#x27;s exit status is the verdict. The story passes when that status is zero.
+- Case totals belong to the installed suite. This story asserts neither a case count nor the text of any summary line.
+- No case is filtered, skipped, or reinterpreted.
+
+## Questions
+
+- None.
+
+## Programmatic Acceptance
+
+=== AC conformance-full-suite ===
+Intent: The assembled decoder command passes the complete unfiltered conformance suite.
+Suite: full
+
+import subprocess
+
+result = subprocess.run(
+    [&quot;sh&quot;, &quot;sources/full_test.sh&quot;],
+    capture_output=True, text=True,
+)
+print(result.stdout)
+print(result.stderr)
+assert result.returncode == 0, result.returncode
+=== END AC conformance-full-suite ===
+
+## User Acceptance
+
+- None.
+
+## Guardrails
+
+- Never modify `sources/full_test.sh`, `sources/run_conformance.sh`, or `sources/setup_harness.sh`. They are hash-verified and read-only.
+- Never filter, skip, or reinterpret suite cases.
+- Never assert a suite case count or the text of the summary line.
+- The decoder uses the Go standard library only.
+=== END ARTIFACT ===</pre></article>
+</main>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/toml/blueprint/FEATURE-Datetimes.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/toml/blueprint/FEATURE-Datetimes.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/toml/blueprint/FEATURE-Datetimes.md">Raw file</a></div></header>
+<article class="doc"><hr>
+<p>drydock_blueprint_id: 555b77f5-7d4f-4466-a844-07ef6a6a89dd drydock_core_id: 555b77f5-7d4f-4466-a844-07ef6a6a89dd</p>
+<hr>
+<h1>FEATURE: Datetimes</h1>
+<div class="scroll"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Version</td><td>20261121 V1</td></tr><tr><td>Description</td><td>Offset date-time, local date-time, local date, and local time forms, with millisecond precision and truncation, for the <code>toml.Decode</code> parser.</td></tr></tbody></table></div>
+<h2>Purpose</h2>
+<p><code>toml.Decode</code> recognizes the four TOML datetime forms and rejects malformed or out-of-range values. It encodes each one in the tagged JSON form defined by <code>sources/INSTRUCTIONS.md</code>.</p>
+<h2>Behavior</h2>
+<h3>Forms</h3>
+<ul><li>An offset date-time is an RFC 3339 date and time with a UTC <code>Z</code> or a <code>+HH:MM</code> / <code>-HH:MM</code> offset. Example: <code>1979-05-27T07:32:00Z</code>.</li><li>A space may replace the <code>T</code> delimiter between date and time in an offset date-time.</li><li>A local date-time is an RFC 3339 date and time with no offset. Example: <code>1979-05-27T07:32:00</code>.</li><li>A local date is the date part alone. Example: <code>1979-05-27</code>.</li><li>A local time is the time part alone. Example: <code>07:32:00</code>.</li><li>Each time form may carry fractional seconds.</li></ul>
+<h3>Precision</h3>
+<ul><li>Millisecond precision is required. Fractional seconds keep at most three digits.</li><li>Digits beyond the third are truncated, not rounded. For example, <code>00:32:00.999999</code> keeps <code>.999</code> and never becomes <code>.000</code> or <code>01</code>.</li></ul>
+<h3>Encoding</h3>
+<ul><li>An offset date-time is encoded as RFC 3339 with its offset. Its type is <code>datetime</code>.</li><li>A local date-time is encoded as RFC 3339 without an offset. Its type is <code>datetime-local</code>.</li><li>A local date is encoded as its date part. Its type is <code>date-local</code>.</li><li>A local time is encoded as its time part. Its type is <code>time-local</code>.</li><li>Every encoded datetime value is a JSON string in the tagged form <code>{&quot;type&quot;: &quot;&lt;TYPE&gt;&quot;, &quot;value&quot;: &quot;&lt;VALUE&gt;&quot;}</code>.</li></ul>
+<h3>Rejection</h3>
+<ul><li>Out-of-range components, such as a month or day outside the calendar range, or an hour or minute outside its range, are invalid.</li><li>Malformed forms, such as missing components, wrong separators, or a missing offset sign, are invalid.</li></ul>
+<h2>Programmatic Acceptance</h2>
+<p>=== AC parser-datetimes-gate ===<br>Intent: The decoder accepts the valid offset, local, and time datetime forms and rejects the invalid datetime forms in the datetime conformance groups this story owns.<br>Suite: scoped</p>
+<p>import subprocess</p>
+<p>PATTERN = &quot;valid/datetime/<strong>,invalid/datetime/</strong>,invalid/local-date/<strong>,invalid/local-datetime/</strong>,invalid/local-time/**&quot; result = subprocess.run( [&quot;sh&quot;, &quot;sources/stage_test.sh&quot;, PATTERN], capture_output=True, text=True, ) print(result.stdout) print(result.stderr) assert result.returncode == 0, result.returncode === END AC parser-datetimes-gate ===</p>
+<h2>User Acceptance</h2>
+<ul><li>None.</li></ul>
+<h2>Guardrails</h2>
+<ul><li>The decoder uses the Go standard library only. The <code>time</code> package is permitted. No third-party TOML or other module is imported.</li><li>The parser is written from <code>sources/toml-v1.0.0.md</code>, not from an existing TOML library.</li><li>Fractional seconds are truncated to millisecond precision and never rounded.</li><li>Suite cases are never filtered, skipped, or reinterpreted. This story runs only its own patterns.</li><li>Invalid input writes nothing to stdout.</li></ul></article>
+</main>
+</body>
+</html>

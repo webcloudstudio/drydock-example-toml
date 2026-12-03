@@ -1,0 +1,189 @@
+{
+  "blueprints": {
+    "32434f99-8e19-4f5a-ac2e-188b143e46a2": {
+      "core_id": "32434f99-8e19-4f5a-ac2e-188b143e46a2",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-Boundaries.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "dc854a350634394920374423ea41d02417f55d4463626e3d476e0182da2a9a64"
+    },
+    "3990a017-7551-43e5-8a80-46cda82ea0c1": {
+      "core_id": "3990a017-7551-43e5-8a80-46cda82ea0c1",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-Decoder.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "bb3330334643aaee86735652a1f8a783095c0d8fa4a6664dc1b1dd02afcdfb44"
+    },
+    "3ac55507-b2dd-4b8e-a0a2-1af306d40582": {
+      "core_id": "3ac55507-b2dd-4b8e-a0a2-1af306d40582",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-Tables.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "653fce4a71dcbb4a5a4a64b3010a0cc6c9c3bf3bdf4587e8721692b22c867b37"
+    },
+    "3bbdd23a-d72f-458d-a14d-ef0c8565a474": {
+      "core_id": "3bbdd23a-d72f-458d-a14d-ef0c8565a474",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-Keys.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "b6bbe5448ae42fa5f7eccb6b365c5d4d654da8c02e1b2b5a43b092f9fac5904f"
+    },
+    "555b77f5-7d4f-4466-a844-07ef6a6a89dd": {
+      "core_id": "555b77f5-7d4f-4466-a844-07ef6a6a89dd",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-Datetimes.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "0ca110d12c943c13378ba5665470fc624253b09e385f09c70f09163025a7cecb"
+    },
+    "7b4451cd-3f1f-4812-aaf6-98cd3febafd4": {
+      "core_id": "7b4451cd-3f1f-4812-aaf6-98cd3febafd4",
+      "lifecycle": "Active",
+      "path": "blueprint/ARCHITECTURE.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "439f8fd3a65266b8ecbfbd5629bff84c08db43129e8e09bb32e5be73bb6ee9bf"
+    },
+    "a30f7c67-5829-4a17-b711-79dda7add8d5": {
+      "core_id": "a30f7c67-5829-4a17-b711-79dda7add8d5",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-Scalars.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "9393a35cf21294ca4546245f3c33fcbaa2d6cd2e643be3826541569b9cd34cd4"
+    },
+    "d0c248c3-94f9-427f-836a-707c42fe25b2": {
+      "core_id": "d0c248c3-94f9-427f-836a-707c42fe25b2",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-Conformance.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "f958d702bc80f097a27999b7307eddba48197ee4ab24ec345271f0d34f839984"
+    },
+    "f1ed0046-21c8-4b0f-954d-6f2a7a75d2b4": {
+      "core_id": "f1ed0046-21c8-4b0f-954d-6f2a7a75d2b4",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-Containers.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "e6ae263eab1bd752256c229bd817a359f9cb979e9aec9321fc7a1f3919058e35"
+    },
+    "fb0fc4ce-a94e-4869-b78e-6d0c47011e1c": {
+      "core_id": "fb0fc4ce-a94e-4869-b78e-6d0c47011e1c",
+      "lifecycle": "Active",
+      "path": "blueprint/FEATURE-Strings.md",
+      "readiness": "",
+      "revision": 1,
+      "role": "core",
+      "source_sha256": "4bc6633bd61f39027a1c8236542b2d3afb04b66782d93e21164d8ce9420517d3"
+    }
+  },
+  "ownership": {
+    "32434f99-8e19-4f5a-ac2e-188b143e46a2": {
+      "consumes": [],
+      "description": "Comment syntax disallowed control characters and UTF-8 validation of the input document.",
+      "path": "blueprint/FEATURE-Boundaries.md",
+      "provides": [
+        "\u2014"
+      ],
+      "revision": 1,
+      "routes": []
+    },
+    "3990a017-7551-43e5-8a80-46cda82ea0c1": {
+      "consumes": [],
+      "description": "Stdin tagged JSON stderr and exit-status contract of the decoder command.",
+      "path": "blueprint/FEATURE-Decoder.md",
+      "provides": [
+        "tagged JSON encoder",
+        "toml.Decode"
+      ],
+      "revision": 1,
+      "routes": []
+    },
+    "3ac55507-b2dd-4b8e-a0a2-1af306d40582": {
+      "consumes": [],
+      "description": "Standard `[table]` headers implicit super-table creation redefinition rules and arrays of tables for the `toml.Decode` parser.",
+      "path": "blueprint/FEATURE-Tables.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "3bbdd23a-d72f-458d-a14d-ef0c8565a474": {
+      "consumes": [],
+      "description": "Bare quoted and dotted key forms and the key-definition rules that govern redefinition for the `toml.Decode` parser.",
+      "path": "blueprint/FEATURE-Keys.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "555b77f5-7d4f-4466-a844-07ef6a6a89dd": {
+      "consumes": [],
+      "description": "Offset date-time local date-time local date and local time forms with millisecond precision and truncation for the `toml.Decode` parser.",
+      "path": "blueprint/FEATURE-Datetimes.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "7b4451cd-3f1f-4812-aaf6-98cd3febafd4": {
+      "consumes": [],
+      "description": "Module layout package boundary and toolchain floor for the TOML v1.0.0 decoder command.",
+      "path": "blueprint/ARCHITECTURE.md",
+      "provides": [
+        "cmd/toml-decoder",
+        "internal/toml"
+      ],
+      "revision": 1,
+      "routes": []
+    },
+    "a30f7c67-5829-4a17-b711-79dda7add8d5": {
+      "consumes": [],
+      "description": "Booleans decimal hexadecimal octal and binary integers and IEEE 754 floats with special values.",
+      "path": "blueprint/FEATURE-Scalars.md",
+      "provides": [
+        "\u2014"
+      ],
+      "revision": 1,
+      "routes": []
+    },
+    "d0c248c3-94f9-427f-836a-707c42fe25b2": {
+      "consumes": [],
+      "description": "The complete unfiltered toml-test conformance suite run as the terminal verification of the assembled decoder command.",
+      "path": "blueprint/FEATURE-Conformance.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "f1ed0046-21c8-4b0f-954d-6f2a7a75d2b4": {
+      "consumes": [],
+      "description": "Arrays of any value type and single-line inline tables with closure rules for the `toml.Decode` parser.",
+      "path": "blueprint/FEATURE-Containers.md",
+      "provides": [],
+      "revision": 1,
+      "routes": []
+    },
+    "fb0fc4ce-a94e-4869-b78e-6d0c47011e1c": {
+      "consumes": [],
+      "description": "Basic multi-line basic literal and multi-line literal strings with escape and control-character rules.",
+      "path": "blueprint/FEATURE-Strings.md",
+      "provides": [
+        "\u2014"
+      ],
+      "revision": 1,
+      "routes": []
+    }
+  },
+  "schema_version": 1
+}

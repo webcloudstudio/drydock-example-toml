@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>workspace/targets/toml/evidence/block-6.md</title>
+<link rel="stylesheet" href="../../../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>workspace/targets/toml/evidence/block-6.md</h1><div class="filenav"><a href="../../../../../index.html">&larr; Report</a><a href="../../../../../workspace/targets/toml/evidence/block-6.md">Raw file</a></div></header>
+<article class="doc"><h1>Evidence: Block 6 · Feature (block-6)</h1>
+<ul><li>block type: block</li><li>date: 2026-11-21</li><li>resulting state: closed/verified</li><li>story points (combined assembled cost): 7212</li><li>execution id: 20261121.080127.895Z-a0573d9c</li></ul>
+<h2>Stories built</h2>
+<ul><li>Complete unfiltered toml-test conformance suite, the terminal verification of the decoder. (conformance) [story]</li></ul>
+<h2>Stacked context</h2>
+<ul><li>stack: go_compact.md (SP 3479)</li><li>compass: COMPASS.md (SP 970)</li><li>implements: FEATURE-Conformance.md (SP 673)</li><li>context: ARCHITECTURE_compact.md (SP 245)</li><li>stack: common_compact.md (SP 1653)</li></ul>
+<h2>Build directory changes</h2>
+<ul><li>toml-decoder</li></ul>
+<h2>Pre-build acceptance observation</h2>
+<ul><li>GREEN (prepassed): 1b3ee1e3-7133-5dc9-872c-db7f5f44cfc9 (FEATURE-Conformance.md)</li></ul>
+<p>intent: The assembled decoder command passes the complete unfiltered conformance suite. return code: 0 stdout: toml-test v2.2.0 [/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/build/.drydock-candidates/da6cd5fc-a4b9-484b-83ed-b3064da473a5/68f0e772-e47a-4935-91a7-79d80b3da850/application/toml-decoder] [no encoder] valid tests: 205 passed,  0 failed encoder tests: no encoder command given invalid tests: 474 passed,  0 failed</p>
+<p>harness: /home/barlo/.local/bin/toml-test toml-test v2.2.0; go1.24.6 linux/amd64; race=false; cgo=true</p>
+<h2>Post-build programmatic acceptance</h2>
+<ul><li>PASS: 1b3ee1e3-7133-5dc9-872c-db7f5f44cfc9 (FEATURE-Conformance.md)</li></ul>
+<p>intent: The assembled decoder command passes the complete unfiltered conformance suite. target interpreter: /home/barlo/.local/share/uv/tools/drydock-sdd/bin/python3 provisioning: not required return code: 0 stdout: toml-test v2.2.0 [/home/barlo/projects/drydock/uat/Toml/runs/20261121.074125/build/.drydock-candidates/da6cd5fc-a4b9-484b-83ed-b3064da473a5/68f0e772-e47a-4935-91a7-79d80b3da850/application/toml-decoder] [no encoder] valid tests: 205 passed,  0 failed encoder tests: no encoder command given invalid tests: 474 passed,  0 failed</p>
+<p>harness: /home/barlo/.local/bin/toml-test toml-test v2.2.0; go1.24.6 linux/amd64; race=false; cgo=true</p>
+<h2>Build summary</h2>
+<p>The conformance story is a verification step: I need to run the full suite, not change code. First I&#x27;ll check whether the harness is installed and the Go test suite is green.The harness is installed, and vet, gofmt, and unit tests are clean. Now the full unfiltered suite, using the scoring entry point as-is.Full unfiltered conformance suite passes. No code changes were needed.</p>
+<p>Checks run in this directory:</p>
+<ul><li><code>CGO_ENABLED=0 sh sources/full_test.sh</code>: exit 0. Harness is toml-test v2.2.0. Valid: 205 passed, 0 failed. Invalid: 474 passed, 0 failed. The encoder section was skipped by the harness because no encoder was supplied, as the suite is configured.</li><li><code>go vet ./...</code>: clean.</li><li><code>gofmt -l .</code>: no output.</li><li><code>go test ./...</code>: both packages pass.</li></ul>
+<p>The entry point rebuilds <code>toml-decoder</code> in the application directory. That binary was already shown as modified in git before I started, so the rebuild is the only write.</p>
+<p>RESULT: SUCCESS</p>
+<p>FILES CHANGED:</p>
+<ul><li>toml-decoder (rebuilt by <code>sources/full_test.sh</code>; no source changes)</li></ul>
+<p>SUMMARY: The assembled <code>./cmd/toml-decoder</code> passes the complete, unfiltered toml-test v2.2.0 conformance suite via the scoring entry point <code>sh sources/full_test.sh</code>, which exits 0. I did not modify any staged sources, filter or skip any cases, or assert any case count or summary text. Static checks (<code>go vet</code>, <code>gofmt -l</code>) and <code>go test ./...</code> also pass.</p>
+<p>BLOCKERS:</p>
+<ul><li>None.</li></ul></article>
+</main>
+</body>
+</html>

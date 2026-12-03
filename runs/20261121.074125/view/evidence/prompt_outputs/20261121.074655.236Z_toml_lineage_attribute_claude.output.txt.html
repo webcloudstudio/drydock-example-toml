@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>evidence/prompt_outputs/20261121.074655.236Z_toml_lineage_attribute_claude.output.txt</title>
+<link rel="stylesheet" href="../../../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Run artifact</div><h1>evidence/prompt_outputs/20261121.074655.236Z_toml_lineage_attribute_claude.output.txt</h1><div class="filenav"><a href="../../../index.html">&larr; Report</a><a href="../../../evidence/prompt_outputs/20261121.074655.236Z_toml_lineage_attribute_claude.output.txt">Raw file</a></div></header>
+<article class="doc"><pre>&lt;requirement name=&quot;filter-stdin-stdout-exit&quot; stories=&quot;decoder-contract&quot;&gt;
+The program is a filter: read TOML from **stdin**, write tagged JSON to **stdout**, exit `0`.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;diagnose-invalid-input&quot; stories=&quot;decoder-contract&quot;&gt;
+On invalid TOML, write a diagnostic to **stderr** and exit non-zero.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;no-args-no-config-no-side-effects&quot; stories=&quot;decoder-contract&quot;&gt;
+The program takes no arguments, reads no configuration files, and produces no side effects.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;tagged-tables-as-objects&quot; stories=&quot;parser-tables,decoder-contract&quot;&gt;
+TOML tables become JSON objects. Empty tables become `{}`.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;tagged-arrays-as-arrays&quot; stories=&quot;parser-arrays-inline,decoder-contract&quot;&gt;
+TOML arrays become JSON arrays. Empty arrays become `[]`.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;tagged-value-shape&quot; stories=&quot;decoder-contract,parser-strings,parser-lexical-scalars,parser-datetimes,parser-arrays-inline&quot;&gt;
+Every TOML **value** becomes `{&quot;type&quot;: &quot;&lt;TOML_TYPE&gt;&quot;, &quot;value&quot;: &quot;&lt;TOML_VALUE&gt;&quot;}`.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;tagged-value-is-string&quot; stories=&quot;decoder-contract,parser-strings,parser-lexical-scalars&quot;&gt;
+`TOML_VALUE` is always a JSON string, including for integers, floats, and booleans.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;tagged-type-names&quot; stories=&quot;decoder-contract,parser-strings,parser-lexical-scalars,parser-datetimes&quot;&gt;
+`TOML_TYPE` is one of: `string`, `integer`, `float`, `bool`, `datetime`, `datetime-local`, `date-local`, `time-local`.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;encode-datetimes&quot; stories=&quot;parser-datetimes&quot;&gt;
+Offset datetimes are encoded as RFC 3339. Local datetimes are RFC 3339 without the offset. Local dates are the date part; local times are the time part.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;parser-lives-in-internal-toml&quot; stories=&quot;architecture,decoder-contract&quot;&gt;
+The parser lives in `internal/toml`; `main` reads, delegates, and encodes.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;stdlib-only-module&quot; stories=&quot;architecture&quot;&gt;
+`go.mod` declares no `require` dependencies. The standard library is sufficient: `encoding/json`, `strconv`, `strings`, `unicode`, `unicode/utf8`, `time`, `math`, `fmt`, `io`, `os`, `errors`.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;no-third-party-toml&quot; stories=&quot;architecture&quot;&gt;
+**Every third-party TOML module is forbidden** — `github.com/BurntSushi/toml`, `github.com/pelletier/go-toml`, `github.com/naoina/toml`, and any other.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;parser-written-from-spec&quot; stories=&quot;architecture&quot;&gt;
+The parser is written from the specification.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;scoring-entry-point&quot; stories=&quot;conformance&quot;&gt;
+`sources/full_test.sh` is the single scoring entry point.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;scoring-assets-read-only&quot; stories=&quot;conformance&quot;&gt;
+**The scoring assets are read-only.** `sources/full_test.sh`, `sources/run_conformance.sh`, and `sources/setup_harness.sh` are hash-verified against the import and restored before grading, so a modification is reported as tampering rather than honored. Do not write to them.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;pass-every-supplied-case&quot; stories=&quot;conformance&quot;&gt;
+The goal is to pass every valid and every invalid case the installed suite supplies, with no case failed, errored, or skipped.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;full-test-runs-clean&quot; stories=&quot;conformance&quot;&gt;
+`sh sources/full_test.sh` runs cleanly with zero errors and exits zero.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;no-network-at-test-time&quot; stories=&quot;conformance&quot;&gt;
+No network access at test time after `setup_harness.sh` has run once.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;conformance-after-every-stage&quot; stories=&quot;conformance&quot;&gt;
+`conformance` — the complete unfiltered suite after every implementation stage.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;rejection-scored-as-heavily&quot; stories=&quot;parser-lexical-boundaries,parser-strings,parser-lexical-scalars,parser-keys,parser-tables,parser-arrays-inline,parser-datetimes&quot;&gt;
+Rejecting invalid input is scored as heavily as accepting valid input.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;scaffolding-stage&quot; stories=&quot;decoder-contract,parser-lexical-boundaries&quot;&gt;
+**Scaffolding** — line handling, comments, whitespace, the stdin/stdout/exit contract, tagged JSON emission.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;scalar-forms&quot; stories=&quot;parser-lexical-scalars,parser-strings&quot;&gt;
+**Scalars** — booleans, integers (including `0x`, `0o`, `0b`, underscores), floats (including `inf`, `nan`, exponents), basic and literal strings, then multi-line strings with their line-ending backslash and trimming rules.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;key-forms&quot; stories=&quot;parser-keys&quot;&gt;
+**Keys** — bare, quoted, and dotted keys; the redefinition rules.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;table-forms&quot; stories=&quot;parser-tables&quot;&gt;
+**Tables** — `[table]`, `[a.b.c]` implicit creation, `[[array of tables]]`, and the rules governing which of these may follow which.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;inline-tables-and-arrays&quot; stories=&quot;parser-arrays-inline&quot;&gt;
+**Inline tables and arrays** — including nesting and the TOML 1.0 restriction that inline tables are closed to later extension.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;datetime-forms&quot; stories=&quot;parser-datetimes&quot;&gt;
+**Datetimes** — offset, local datetime, local date, local time.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;invalid-input-hardening&quot; stories=&quot;parser-lexical-boundaries,parser-keys,parser-tables,parser-arrays-inline,parser-strings,parser-lexical-scalars,parser-datetimes&quot;&gt;
+**Invalid-input hardening** — control characters, bad UTF-8, duplicate keys, redefinition after an inline table, unterminated constructs. This is where most of the remaining score lives.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;decoder-contract-scope&quot; stories=&quot;decoder-contract&quot;&gt;
+It is built before every parser stage, so `internal/toml.Decode` needs to decode only an empty document (`{}`) and one bare-key decimal integer assignment such as `answer = 42`.
+&lt;/requirement&gt;
+&lt;requirement name=&quot;encoder-tested-directly&quot; stories=&quot;decoder-contract,parser-tables,parser-arrays-inline,parser-strings,parser-lexical-scalars,parser-datetimes&quot;&gt;
+Tagged encoding of tables, arrays, booleans, strings, floats, and datetimes is proven through the command by the parser stage that decodes each construct; at this stage, test that encoding directly through the encoder&#x27;s own Go test.
+&lt;/requirement&gt;</pre></article>
+</main>
+</body>
+</html>
