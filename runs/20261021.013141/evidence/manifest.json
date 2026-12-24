@@ -89,11 +89,6 @@
         "sha256": "d18770a3a0454692d80850adec5b1fbbd9e5b4d0925e8b23b294f57ea81e9929"
       },
       {
-        "bytes": 280,
-        "path": "evidence/commands/03-analyze.llm.log",
-        "sha256": "724cbac4bd9c9241720e1af1df0edd28d43bfa6fea75a59a2a6e37d87c6f401a"
-      },
-      {
         "bytes": 0,
         "path": "evidence/commands/03-analyze.stderr.log",
         "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -102,11 +97,6 @@
         "bytes": 585,
         "path": "evidence/commands/03-analyze.stdout.log",
         "sha256": "c75d6e1f91ce580682bd6ed6670ca49fb0759d98af92482211cb31c640cb6102"
-      },
-      {
-        "bytes": 3086,
-        "path": "evidence/commands/04-plan.llm.log",
-        "sha256": "e211a5c8aebbd3590d0073826e1ba2aafe2ef03dc9061c4ae813cfc5a59855b0"
       },
       {
         "bytes": 0,
@@ -167,11 +157,6 @@
         "bytes": 42,
         "path": "evidence/commands/09-initial-ready.stdout.log",
         "sha256": "debe71632b604326fdbad29f820d2728c1dbe86553d8d42b8fb580ef93d0519d"
-      },
-      {
-        "bytes": 1709,
-        "path": "evidence/commands/10-initial-build-1.llm.log",
-        "sha256": "bf4f809c5309ccddbb15f6258e84f4105c1baa3a99901e6144cac4a917589bb0"
       },
       {
         "bytes": 0,
@@ -262,11 +247,6 @@
         "bytes": 1796,
         "path": "evidence/commands/18-score-build-report.stdout.log",
         "sha256": "d69459e04b44a3e41665084d022d7afa923c21f11fe0ac9fe8942ae99538f948"
-      },
-      {
-        "bytes": 292,
-        "path": "evidence/commands/19-score-release.llm.log",
-        "sha256": "8553127a7d4b8e151a1a3f7e0c357b9cfd08911bc09834fdec8e9352dff8fa2b"
       },
       {
         "bytes": 0,
