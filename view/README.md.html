@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>README.md</title>
+<link rel="stylesheet" href="../assets/kit.css">
+</head>
+<body>
+<main>
+<header class="fileheader"><div class="kind">Project document</div><h1>README.md</h1><div class="filenav"><a href="../index.html">&larr; Report</a><a href="../README.md">Raw file</a></div></header>
+<article class="doc"><h1>Drydock UAT Kits</h1>
+<p>A <strong>kit</strong> is one known project that Drydock rebuilds unattended, end to end, against a real model: <code>init</code> → <code>import</code> → <code>analyze</code> → <code>plan</code> → <code>build</code>, then scored and sealed into a self-verifying proof kit. Kits are Drydock&#x27;s full-suite acceptance capability and its public worked examples.</p>
+<p>Each kit directory is self-contained and self-runnable. <code>uat/Toml/</code> is published on its own as <code>drydock-example-toml</code>; nothing outside it is needed to reproduce a run.</p>
+<h2>Layout</h2>
+<pre><code>uat/
+  README.md              this file
+  &lt;Kit&gt;/                 one kit, publishable as its own repository
+    README.md            what the kit builds and how to run it
+    uat.json             source bundle, updates, and test command
+    index.html           landing page linking every run
+    inputs/              optional lifecycle decisions seeded before analysis
+    sources/             Blueprint inputs and supplied build assets
+    updates/             replacement sources that drive incremental rebuilds
+    runs/&lt;run-id&gt;/       one complete unattended run</code></pre>
+<p><code>runs/</code> is generated. It is ignored by Git in this repository and published deliberately in an example repository.</p>
+<h2>Running</h2>
+<pre><code>drydock uat                      # every kit under uat/
+drydock uat Toml                 # one kit
+drydock uat --report             # rebuild proof kits from completed runs
+drydock uat --report Toml        # rebuild one kit&#x27;s proof kits</code></pre>
+<div class="scroll"><table><thead><tr><th>Flag</th><th>Effect</th></tr></thead><tbody><tr><td><code>--uat-root &lt;path&gt;</code></td><td>Directory holding the kits (default <code>&lt;workspace&gt;/uat</code>)</td></tr><tr><td><code>--max-build-passes &lt;n&gt;</code></td><td>Repair passes allowed per build before the kit fails</td></tr><tr><td><code>--llm-provider</code>, <code>--model</code>, <code>--effort</code></td><td>Provider and model selection for the whole run</td></tr></tbody></table></div>
+<p>A run is long and consumes subscription quota. The <code>Toml</code> kit takes roughly thirty minutes and eighteen LLM calls.</p>
+<h2>Kit definition</h2>
+<p><code>uat.json</code> declares:</p>
+<ul><li><code>target</code> — the Target name created by <code>init</code>.</li><li><code>sources</code> — kit-local files imported before the initial lifecycle. Required and nonempty.</li></ul>
+<p>Paths are relative to the kit root; the bundle is flattened to <code>sources/&lt;basename&gt;</code> in the build, so basenames must be unique.</p>
+<ul><li><code>updates</code> — files that replace an imported basename to drive</li></ul>
+<p><code>import --update</code> → <code>refit --sources</code> → incremental build, once each, in order.</p>
+<ul><li><code>sea_trials</code> — optional kit-local Sea Trials path, seeded after <code>init</code> and before <code>analyze</code>.</li><li><code>technology_stack</code> — optional kit-local technology-stack path, seeded at the same point. Named</li></ul>
+<p>Rigging files are validated against the catalog during discovery.</p>
+<ul><li><code>test_command</code> — argv run from the completed application root after the build. A nonzero exit</li></ul>
+<p>fails the kit.</p>
+<p>Both lifecycle inputs are explicit. Root-level magic filenames are ignored. When either key is omitted, <code>analyze</code> creates that artifact inside the run Target.</p>
+<p>Every non-Markdown source is an artifact for the build to use — a test harness, a fixture corpus, a tool — and is staged verbatim into the build directory&#x27;s <code>sources/</code>. Markdown is specification prose and becomes Blueprint input instead.</p>
+<h2>Reading a run</h2>
+<pre><code>runs/&lt;run-id&gt;/
+  README.md             run verdict, elapsed time, token and cost accounting
+  index.html            linked proof kit
+  result.json           every child command, argv, exit code, elapsed time
+  SHA256SUMS            integrity manifest
+  inputs/               exact declared lifecycle inputs for this run
+  sources/              the exact bundle imported for this run
+  workspace/            the isolated Drydock workspace, including targets/&lt;target&gt;/
+  build/&lt;target&gt;/       the delivered application
+  evidence/
+    commands/           stdout and stderr of every child command
+    prompts/            the assembled prompt for every LLM call
+    prompt_outputs/     the parsed model output
+    provider_raw/       the unmodified provider transcript
+    llm.jsonl           one record per call: tokens, elapsed time, execution id
+    manifest.json       evidence index</code></pre>
+<p>When a build fails, the authoritative diagnosis is <code>workspace/targets/&lt;target&gt;/evidence/&lt;block-id&gt;.md</code>: the pre-build acceptance observation, the stacked context, the build-directory changes, and the post-build result for every criterion.</p>
+<p>Verify a kit with:</p>
+<pre><code>cd runs/&lt;run-id&gt; &amp;&amp; sha256sum -c SHA256SUMS</code></pre>
+<p>Absolute paths are rewritten to run-relative paths when the kit is sealed, so a run stays readable on any machine.</p></article>
+</main>
+</body>
+</html>
